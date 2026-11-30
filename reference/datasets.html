@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Dataset Catalog &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>Dataset Catalog &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -393,7 +393,7 @@
                   
   <section id="dataset-catalog">
 <h1>Dataset Catalog<a class="headerlink" href="#dataset-catalog" title="Link to this heading">#</a></h1>
-<p>The repository ships with multiple HDF5 datasets stored under <code class="docutils literal notranslate"><span class="pre">datasets/&lt;name&gt;/</span></code>. Each folder contains <code class="docutils literal notranslate"><span class="pre">data.hdf5</span></code> (train/test/val splits), optional parameter sets, and metadata such as timesteps. Datasets are typically produced via the <code class="docutils literal notranslate"><span class="pre">codes.create_dataset</span></code> helper described in :doc:<code class="docutils literal notranslate"><span class="pre">guides/extending-benchmark</span></code>, which ensures a consistent layout:</p>
+<p>The repository lists downloadable HDF5 datasets in <code class="docutils literal notranslate"><span class="pre">datasets/data_sources.yaml</span></code>. Once staged, each dataset lives at <code class="docutils literal notranslate"><span class="pre">datasets/&lt;name&gt;/data.hdf5</span></code> and contains train/test/val splits, optional parameter sets, and metadata such as timesteps. The <code class="docutils literal notranslate"><span class="pre">codes.create_dataset</span></code> helper is described in <a class="reference internal" href="../guides/extending-benchmark.html"><span class="std std-doc">Extending the benchmark</span></a> and writes a consistent layout.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">train</span></code> / <code class="docutils literal notranslate"><span class="pre">test</span></code> / <code class="docutils literal notranslate"><span class="pre">val</span></code>: arrays with shape <code class="docutils literal notranslate"><span class="pre">(n_samples,</span> <span class="pre">n_timesteps,</span> <span class="pre">n_quantities)</span></code>.</p></li>
 <li><p>Optional <code class="docutils literal notranslate"><span class="pre">*_params</span></code>: per-trajectory parameters (e.g., radiation field, metallicity).</p></li>
@@ -475,7 +475,7 @@
 </section>
 <section id="download-helper">
 <h2>Download helper<a class="headerlink" href="#download-helper" title="Link to this heading">#</a></h2>
-<p>You rarely need to download anything manually: the training, tuning, and evaluation CLIs call <code class="docutils literal notranslate"><span class="pre">download_data</span></code> on demand, which uses the URLs defined in <code class="docutils literal notranslate"><span class="pre">datasets/data_sources.yaml</span></code>. The first time you reference a dataset, its <code class="docutils literal notranslate"><span class="pre">data.hdf5</span></code> is fetched and cached under <code class="docutils literal notranslate"><span class="pre">datasets/&lt;name&gt;/</span></code>. Keep <code class="docutils literal notranslate"><span class="pre">data_sources.yaml</span></code> up to date if you mirror the data in your own storage.</p>
+<p>Local training, tuning, and evaluation fetch and cache data on demand using the URLs in <code class="docutils literal notranslate"><span class="pre">datasets/data_sources.yaml</span></code>. Slurm workers need the file staged before submission. From the repository root on a host with network access, run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">python</span> <span class="pre">-c</span> <span class="pre">'from</span> <span class="pre">codes</span> <span class="pre">import</span> <span class="pre">download_data;</span> <span class="pre">download_data(&quot;lotka_volterra&quot;)'</span></code>, substituting your dataset name. You can also copy an existing <code class="docutils literal notranslate"><span class="pre">data.hdf5</span></code> into the shared dataset directory.</p>
 </section>
 </section>
 

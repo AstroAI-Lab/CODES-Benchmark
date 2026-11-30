@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Running Benchmarks &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>Running Benchmarks &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../../_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="../../_static/documentation_options.js?v=83a61292"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -384,7 +384,7 @@
 <h1>Running Benchmarks<a class="headerlink" href="#running-benchmarks" title="Link to this heading">#</a></h1>
 <p>This hub explains how the benchmark orchestrator works end to end. A typical run looks like this:</p>
 <ol class="arabic simple">
-<li><p><strong>Hyperparameter tuning</strong> — Optuna samples candidate configs per surrogate and stores the trials in a database. You decide which trials become new defaults (single- or multi-objective).</p></li>
+<li><p><strong>Hyperparameter tuning</strong> — Optuna samples candidate configs per surrogate and stores the trials in a journal or database. You decide which trials become new defaults (single- or multi-objective).</p></li>
 <li><p><strong>Training</strong> — <code class="docutils literal notranslate"><span class="pre">run_training.py</span></code> reads your benchmark config, schedules “main” runs + optional modalities, and produces checkpoints under <code class="docutils literal notranslate"><span class="pre">trained/&lt;training_id&gt;/</span></code>.</p></li>
 <li><p><strong>Finetuning (optional)</strong> — <code class="docutils literal notranslate"><span class="pre">run_finetuning.py</span></code> continues training the checkpoints on their own rollouts, for models that will be used autoregressively, and saves them as a new run.</p></li>
 <li><p><strong>Evaluation</strong> — <code class="docutils literal notranslate"><span class="pre">run_eval.py</span></code> reloads those checkpoints, applies whichever evaluation suites you enabled, and writes structured metrics/plots.</p></li>
@@ -392,7 +392,7 @@
 <p>Two supporting sections describe the <strong>baseline architectures</strong> that ship with CODES and the <strong>modalities</strong> that expand each training run.</p>
 <div class="admonition-tl-dr admonition">
 <p class="admonition-title">TL;DR</p>
-<p>Follow the links below chronologically when learning the system; jump directly to modalities or architectures when you need implementation specifics.</p>
+<p>For a first training or tuning run, use the CPU examples in <a class="reference internal" href="../../getting-started.html"><span class="std std-doc">Getting Started</span></a>.</p>
 </div>
 <div class="toctree-wrapper compound">
 <ul>

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Getting Started &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>Getting Started &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="_static/documentation_options.js?v=83a61292"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -378,11 +378,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prerequisites">Prerequisites</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-a-run">Configure a run</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-your-first-benchmark">Run your first benchmark</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#download-the-dataset">Download the dataset</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-run-on-one-machine">First run on one machine</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-run-on-slurm">First run on Slurm</a></li>
 </ul>
             </nav>
         </div>
@@ -396,81 +395,53 @@
                   
   <section id="getting-started">
 <h1>Getting Started<a class="headerlink" href="#getting-started" title="Link to this heading">#</a></h1>
-<p>CODES Benchmark helps you compare surrogate models for coupled ODE systems by running consistent training, evaluation, and reporting pipelines. This page summarizes the minimum you need to install the project, configure a run, and validate that everything is wired correctly.</p>
-<section id="prerequisites">
-<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p>Python 3.11 or newer with <code class="docutils literal notranslate"><span class="pre">pip</span></code> (we recommend <code class="docutils literal notranslate"><span class="pre">uv</span></code> for faster installs, but plain pip works)</p></li>
-<li><p>(Optional) CUDA-capable GPU if you want to reproduce the default configurations</p></li>
-<li><p>Enough disk space to store downloaded datasets and the checkpoints created under <code class="docutils literal notranslate"><span class="pre">trained/</span></code> and <code class="docutils literal notranslate"><span class="pre">results/</span></code></p></li>
-</ul>
-</section>
+<p>The smoke examples train a small FullyConnected model on Lotka–Volterra trajectories and tune one hyperparameter over four trials. Both run on CPU and use a subset of the training trajectories.</p>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
-<p>We recommend <a class="reference external" href="https://docs.astral.sh/uv/"><code class="docutils literal notranslate"><span class="pre">uv</span></code></a> because the repository already ships with <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> + <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code>. Cloning and syncing is enough—<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span></code> will automatically create/update the environment the first time you execute a command.</p>
-<p><strong>uv workflow (recommended)</strong></p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/AstroAI-Lab/CODES-Benchmark.git
-<span class="nb">cd</span><span class="w"> </span>CODES-Benchmark
-uv<span class="w"> </span>sync<span class="w">            </span><span class="c1"># creates .venv using uv.lock</span>
-uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import codes; print('CODES ready!')"</span><span class="w">  </span><span class="c1"># optional smoke test</span>
+<p>From the root of your clone, use <a class="reference external" href="https://docs.astral.sh/uv/">uv</a> and the project’s lockfile. The repo pins the Python 3.11 series for uv and requires Python 3.11.5 or newer. If your site manages Python through environment modules, load a supported Python before syncing.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>CODES-Benchmark
+uv<span class="w"> </span>sync<span class="w"> </span>--locked
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import codes; print("CODES ready")'</span>
 </pre></div>
 </div>
-<p>After this, you can prefix any command with <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span></code> (for example <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">python</span> <span class="pre">run_training.py</span> <span class="pre">--config</span> <span class="pre">config.yaml</span></code>) and uv will ensure dependencies are in place.</p>
-<p><strong>pip / virtualenv fallback</strong></p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/AstroAI-Lab/CODES-Benchmark.git
-<span class="nb">cd</span><span class="w"> </span>CODES-Benchmark
-python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
-pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
-pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
-</pre></div>
-</div>
-<p>Both approaches expose the <code class="docutils literal notranslate"><span class="pre">codes</span></code> package locally so scripts such as <code class="docutils literal notranslate"><span class="pre">run_training.py</span></code> and <code class="docutils literal notranslate"><span class="pre">run_eval.py</span></code> can import it without extra path hacks. Installing the pinned requirements ensures feature parity with CI and the documentation build.</p>
+<p>If you use pip, create an environment with Python 3.11.5 or newer and install with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code>. In that activated environment, use <code class="docutils literal notranslate"><span class="pre">python</span></code> in place of <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span></code> for the Python scripts below.</p>
 </section>
-<section id="configure-a-run">
-<h2>Configure a run<a class="headerlink" href="#configure-a-run" title="Link to this heading">#</a></h2>
-<p>Benchmarks usually follow the pattern: <strong>hyperparameter tuning → full training → evaluation/reporting</strong>. Before diving into the advanced knobs, start from the minimal configuration we ship in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">training_id</span><span class="p">:</span><span class="w"> </span><span class="s">"my_first_benchmark"</span>
-<span class="nt">surrogates</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"MultiONet"</span><span class="p p-Indicator">]</span>
-<span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">65536</span><span class="p p-Indicator">]</span>
-<span class="nt">epochs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">200</span><span class="p p-Indicator">]</span>
-<span class="nt">dataset</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"osu2008"</span>
-<span class="nt">devices</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"cuda:0"</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="c1"># or ["cpu"] if you lack a GPU</span>
+<section id="download-the-dataset">
+<span id="stage-dataset"></span><h2>Download the dataset<a class="headerlink" href="#download-the-dataset" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from codes import download_data; download_data("lotka_volterra")'</span>
 </pre></div>
 </div>
-<ol class="arabic simple">
-<li><p>Copy <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> (or <code class="docutils literal notranslate"><span class="pre">config_full.yaml</span></code> for inspiration) to a new name inside the repo.</p></li>
-<li><p>Update the surrogate list, dataset, devices, and optional study switches such as <code class="docutils literal notranslate"><span class="pre">interpolation</span></code>, <code class="docutils literal notranslate"><span class="pre">extrapolation</span></code>, <code class="docutils literal notranslate"><span class="pre">sparse</span></code>, <code class="docutils literal notranslate"><span class="pre">batch_scaling</span></code>, or <code class="docutils literal notranslate"><span class="pre">uncertainty</span></code>.</p></li>
-<li><p>Keep the file under version control so you can trace results.</p></li>
-</ol>
-<p>See the <a class="reference internal" href="reference/configuration.html"><span class="std std-doc">configuration reference</span></a> for a complete list of keys, defaults, and tips.</p>
+<p>Run this from the repository root on a host that can reach Zenodo. It caches the 4.9 MB <a class="reference external" href="https://zenodo.org/records/14703867">Lotka–Volterra dataset</a> at <code class="docutils literal notranslate"><span class="pre">datasets/lotka_volterra/data.hdf5</span></code>. If the cluster blocks outbound access, download <code class="docutils literal notranslate"><span class="pre">data.hdf5</span></code> from the same record and copy it to that path on the shared filesystem. See the <a class="reference internal" href="reference/datasets.html"><span class="std std-doc">dataset catalog</span></a> for other options.</p>
 </section>
-<section id="run-your-first-benchmark">
-<h2>Run your first benchmark<a class="headerlink" href="#run-your-first-benchmark" title="Link to this heading">#</a></h2>
-<p>Use the minimal configuration above (or a copy of it) to perform a smoke test:</p>
-<ol class="arabic">
-<li><p><strong>Train</strong> the requested surrogate (creates <code class="docutils literal notranslate"><span class="pre">trained/&lt;training_id&gt;</span></code>):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>run_training.py<span class="w"> </span>--config<span class="w"> </span>path/to/your_config.yaml
+<section id="first-run-on-one-machine">
+<h2>First run on one machine<a class="headerlink" href="#first-run-on-one-machine" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_training.py<span class="w"> </span>--config<span class="w"> </span>configs/train_eval/config_smoke.yaml
+uv<span class="w"> </span>run<span class="w"> </span>run_eval.py<span class="w"> </span>--config<span class="w"> </span>configs/train_eval/config_smoke.yaml
+uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--config<span class="w"> </span>configs/tuning/config_smoke.yaml
 </pre></div>
 </div>
-</li>
-<li><p><strong>Evaluate / benchmark</strong> everything that was trained:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>run_eval.py<span class="w"> </span>--config<span class="w"> </span>path/to/your_config.yaml
-</pre></div>
-</div>
-</li>
-<li><p>Inspect the generated tables under <code class="docutils literal notranslate"><span class="pre">results/&lt;training_id&gt;</span></code> and the plots inside <code class="docutils literal notranslate"><span class="pre">plots/&lt;training_id&gt;</span></code>.</p></li>
-</ol>
-<p>Every CLI script honours the <code class="docutils literal notranslate"><span class="pre">--config</span></code> flag and logs progress to the console.</p>
+<p>The training example fits two one-epoch models under <code class="docutils literal notranslate"><span class="pre">trained/codes_smoke_training/</span></code>. Evaluation writes metrics under <code class="docutils literal notranslate"><span class="pre">results/codes_smoke_training/</span></code>. Tuning writes its Optuna study and trial checkpoints under <code class="docutils literal notranslate"><span class="pre">tuned/codes_smoke_tuning/</span></code>.</p>
 </section>
-<section id="where-to-go-next">
-<h2>Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="guides/running-benchmarks/index.html"><span class="std std-doc">Running benchmarks</span></a>: deep-dive into the workflow, multi-device execution, and troubleshooting.</p></li>
-<li><p><a class="reference internal" href="reference/configuration.html"><span class="std std-doc">Configuration reference</span></a>: every knob explained.</p></li>
-<li><p><a class="reference internal" href="reference/datasets.html"><span class="std std-doc">Dataset catalog</span></a>: discover the bundled datasets and download URLs.</p></li>
-<li><p><a class="reference internal" href="tutorials/index.html"><span class="std std-doc">Tutorials</span></a>: notebooks that demonstrate data loading, custom analysis, and plotting pipelines.</p></li>
-</ul>
+<section id="first-run-on-slurm">
+<span id="id1"></span><h2>First run on Slurm<a class="headerlink" href="#first-run-on-slurm" title="Link to this heading">#</a></h2>
+<p>Clone and sync the environment on a filesystem shared with the compute nodes. The checkout, Python interpreter and its dependencies, staged dataset, and output directories must be readable at the same paths from the submit host and the workers. Workers need write access to the run directories. Submit from the repository root on the cluster’s submission host.</p>
+<p>Copy the smoke configs and add your site’s scheduler values under <code class="docutils literal notranslate"><span class="pre">slurm</span></code> in each copy. The examples already request CPU, one thread, 2 GB of memory, and ten minutes per task. Check which <code class="docutils literal notranslate"><span class="pre">partition</span></code>, <code class="docutils literal notranslate"><span class="pre">account</span></code>, or <code class="docutils literal notranslate"><span class="pre">qos</span></code> your site requires. For these CPU examples, use a CPU-capable partition.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp<span class="w"> </span>configs/train_eval/config_smoke.yaml<span class="w"> </span>train-smoke.yaml
+cp<span class="w"> </span>configs/tuning/config_smoke.yaml<span class="w"> </span>tune-smoke.yaml
+</pre></div>
+</div>
+<p>If you already ran the local commands, change <code class="docutils literal notranslate"><span class="pre">training_id</span></code> and <code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> in the copies before submitting. Use a new ID whenever you want an independent run.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_training.py<span class="w"> </span>--slurm<span class="w"> </span>submit<span class="w"> </span>--config<span class="w"> </span>train-smoke.yaml
+uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>submit<span class="w"> </span>--config<span class="w"> </span>tune-smoke.yaml
+</pre></div>
+</div>
+<p>Each command prints its Slurm job ID and manifest path. The training array has two assignments and the tuning array starts two workers that share one Optuna journal. Check Slurm with <code class="docutils literal notranslate"><span class="pre">squeue</span> <span class="pre">-j</span> <span class="pre">JOB_ID</span></code> while an array runs and inspect <code class="docutils literal notranslate"><span class="pre">slurm-logs/</span></code> beside the manifest for worker output. After the jobs end, check the application results.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_training.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--config<span class="w"> </span>train-smoke.yaml
+uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--config<span class="w"> </span>tune-smoke.yaml
+</pre></div>
+</div>
+<p>Training should report <code class="docutils literal notranslate"><span class="pre">Completed:</span> <span class="pre">2/2</span></code>. Tuning should report at least four <code class="docutils literal notranslate"><span class="pre">valid</span></code> trials. If workers fail, start with their Slurm logs. Check that the dataset and interpreter paths resolve on the workers. If your site requires environment modules, load them from a <a class="reference internal" href="guides/running-benchmarks/training.html#slurm-submit-config"><span class="std std-ref">launcher script</span></a>. Re-submit the same config once the earlier array has stopped to continue an unfinished run.</p>
+<p>See the <a class="reference internal" href="guides/running-benchmarks/training.html"><span class="std std-doc">training guide</span></a> for GPU resources and the <a class="reference internal" href="guides/running-benchmarks/tuning.html"><span class="std std-doc">tuning guide</span></a> for storage options, including an existing PostgreSQL service. For a larger run, copy <code class="docutils literal notranslate"><span class="pre">configs/train_eval/config_minimal.yaml</span></code> or <code class="docutils literal notranslate"><span class="pre">configs/train_eval/config_full.yaml</span></code> and choose the appropriate dataset, models, and devices. The <a class="reference internal" href="reference/configuration.html"><span class="std std-doc">configuration reference</span></a> lists the available settings.</p>
 </section>
 </section>
 
@@ -521,11 +492,10 @@ pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </s
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prerequisites">Prerequisites</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-a-run">Configure a run</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-your-first-benchmark">Run your first benchmark</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#download-the-dataset">Download the dataset</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-run-on-one-machine">First run on one machine</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-run-on-slurm">First run on Slurm</a></li>
 </ul>
   </nav></div>
 

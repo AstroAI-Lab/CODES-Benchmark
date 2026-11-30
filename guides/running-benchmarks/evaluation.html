@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Evaluation &amp; Reporting &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>Evaluation &amp; Reporting &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../../_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="../../_static/documentation_options.js?v=83a61292"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -381,6 +381,10 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launching-evaluations">Launching evaluations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-gets-produced">What gets produced</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluation-switches-recap">Evaluation switches recap</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inference-workloads">Inference workloads</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#host-to-host-measurement">Host-to-host measurement</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#iterative-rollouts">Iterative rollouts</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#troubleshooting">Troubleshooting</a></li>
 </ul>
@@ -396,7 +400,7 @@
                   
   <section id="evaluation-reporting">
 <h1>Evaluation &amp; Reporting<a class="headerlink" href="#evaluation-reporting" title="Link to this heading">#</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">run_eval.py</span></code> replays your configuration against the saved checkpoints, executes whichever evaluation suites you enabled, and collates the results under <code class="docutils literal notranslate"><span class="pre">results/&lt;training_id&gt;/</span></code> and <code class="docutils literal notranslate"><span class="pre">plots/&lt;training_id&gt;/</span></code>. All accuracy metrics are reported in log-space (see :doc:<code class="docutils literal notranslate"><span class="pre">accuracy-metrics</span></code>) so the evaluations align with how models were trained and tuned.</p>
+<p><code class="docutils literal notranslate"><span class="pre">run_eval.py</span></code> evaluates your saved checkpoints and writes metrics under <code class="docutils literal notranslate"><span class="pre">results/&lt;training_id&gt;/</span></code> and plots under <code class="docutils literal notranslate"><span class="pre">plots/&lt;training_id&gt;/</span></code>. The main accuracy metrics use the log-space conventions described in <a class="reference internal" href="accuracy-metrics.html"><span class="std std-doc">Accuracy metrics</span></a>.</p>
 <section id="launching-evaluations">
 <h2>Launching evaluations<a class="headerlink" href="#launching-evaluations" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>run_eval.py<span class="w"> </span>--config<span class="w"> </span>config.yaml
@@ -435,7 +439,7 @@
 <td><p>Correlates gradient norms with prediction errors.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timing</span></code></p></td>
-<td><p>Measures inference latency (multiple passes).</p></td>
+<td><p>Measures device-resident and host-to-host endpoint and trajectory latency.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compute</span></code></p></td>
 <td><p>Records parameter counts and memory usage.</p></td>
@@ -446,7 +450,32 @@
 </tbody>
 </table>
 </div>
-<p>Leave switches off to skip expensive analyses and plotting functions. But compared to the training, eval is very lightweight: it only loads models and runs inference on the test set, and hence usually takes a few minutes at most.</p>
+<p>Leave switches off to skip analyses you do not need. The inference timing sweep uses the configured batch sizes and can take longer for expensive trajectories or long autoregressive rollouts.</p>
+</section>
+<section id="inference-workloads">
+<h2>Inference workloads<a class="headerlink" href="#inference-workloads" title="Link to this heading">#</a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">timing:</span> <span class="pre">true</span></code>, CODES loads each main checkpoint once and times two requests using validation initial states and parameters already resident on the selected device.</p>
+<ul class="simple">
+<li><p><strong>Endpoint</strong> returns one updated state per cell at the requested elapsed time. It also reports mean absolute error over finite predictions in normalized model coordinates and the fraction of nonfinite predictions.</p></li>
+<li><p><strong>Trajectory</strong> returns states at 16 equally spaced positive elapsed times ending at the requested horizon. A model can share computation across those queries. The recorded time grid maps physical elapsed times to the dummy time coordinate used during training.</p></li>
+</ul>
+<p>The same horizons are used for both requests. CODES selects the first positive elapsed time, the recorded elapsed time closest on a log scale to the geometric midpoint, and the full horizon. Short grids may produce fewer distinct horizons. Targets for endpoint error come from the stored validation trajectories. Large batches cycle through the validation initial states in order, so the requested batch sizes remain comparable even on small datasets.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">timing</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">inference_timing</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">batch_sizes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">8</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">32</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">128</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">512</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">2048</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">8192</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">host_to_host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="c1"># Optional maximum autoregressive substep in dataset time units</span>
+<span class="w">  </span><span class="c1"># rollout_step:</span>
+<span class="w">  </span><span class="c1">#   FullyConnectedResidual: 0.01</span>
+</pre></div>
+</div>
+<p>Set <code class="docutils literal notranslate"><span class="pre">rollout_step</span></code> to a positive duration for all surrogates, or map surrogate names to durations. A requested interval is split into substeps of at most that duration, with the last step landing on the requested time. Each substep treats the previous prediction as a fresh initial state and maps its elapsed duration from the start of the training grid, as in fixed-step evaluation. Trajectory requests reuse the state from the previous requested time. Choose a substep suited to the checkpoint. Surrogates without a specified substep use their direct query interface. This setting is independent of <code class="docutils literal notranslate"><span class="pre">iterative</span></code>, which runs a separate accuracy analysis.</p>
+<p>The curves report median and p95 batch latency from five measured calls, cells per second, and additional CUDA peak allocated memory above the preloaded model and batch. The detailed values are in <code class="docutils literal notranslate"><span class="pre">timing.workloads</span></code> of each metrics YAML. A trajectory cell counts once in cells per second even though its request returns multiple states. The previous full-loader timing stays available for historical comparisons.</p>
+<section id="host-to-host-measurement">
+<h3>Host-to-host measurement<a class="headerlink" href="#host-to-host-measurement" title="Link to this heading">#</a></h3>
+<p>This measures a blocking call from raw, CPU-resident validation states and parameters to updated states in a CPU output buffer in physical units. Each timed call packs and transforms the input using the dataset settings and saved normalization statistics, invokes the same endpoint or trajectory request, then converts the prediction back to physical units. On CUDA, the call uses reusable pinned buffers, copies inputs and outputs on the same stream as inference, and waits for an event after the output copy before converting the result. CPU evaluation measures the equivalent physical-unit call in memory. MPS uses ordinary host buffers and synchronizes before reading the result.</p>
+<p>Checkpoint loading, disk reads, and buffer setup happen before timing. This models a single blocking request, so a simulation integration can measure rank-level gathering, scattering, or pipelining separately. Results are saved under <code class="docutils literal notranslate"><span class="pre">timing.host_to_host</span></code> in the metrics YAML and in separate host-to-host endpoint and trajectory plots. Set <code class="docutils literal notranslate"><span class="pre">inference_timing.host_to_host:</span> <span class="pre">false</span></code> to skip this measurement.</p>
+</section>
 </section>
 <section id="iterative-rollouts">
 <h2>Iterative rollouts<a class="headerlink" href="#iterative-rollouts" title="Link to this heading">#</a></h2>
@@ -554,6 +583,10 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launching-evaluations">Launching evaluations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-gets-produced">What gets produced</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluation-switches-recap">Evaluation switches recap</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inference-workloads">Inference workloads</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#host-to-host-measurement">Host-to-host measurement</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#iterative-rollouts">Iterative rollouts</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#troubleshooting">Troubleshooting</a></li>
 </ul>

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Training Surrogates &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>Training Surrogates &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../../_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="../../_static/documentation_options.js?v=83a61292"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -383,7 +383,11 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#progress-and-task-logs">Progress and task logs</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-inside-a-slurm-allocation">Running inside a Slurm allocation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-with-a-slurm-array">Training with a Slurm array</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#submit-from-the-training-config">Submit from the training config</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prepare-and-submit-an-array-manually">Prepare and submit an array manually</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#modalities-vs-evaluation-switches">Modalities vs. evaluation switches</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practical-tips">Practical tips</a></li>
 </ul>
@@ -400,6 +404,7 @@
   <section id="training-surrogates">
 <h1>Training Surrogates<a class="headerlink" href="#training-surrogates" title="Link to this heading">#</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">run_training.py</span></code> converts your benchmark config into a concrete list of training jobs, executes them sequentially or in parallel, and saves everything under <code class="docutils literal notranslate"><span class="pre">trained/&lt;training_id&gt;/</span></code>. All surrogates share the same pipeline: they learn trajectories represented at fixed timesteps, but the models learn to predict the state at any continuous time within the training horizon given an initial condition (and optional physical parameters).</p>
+<p>For a first run, follow <a class="reference internal" href="../../getting-started.html"><span class="std std-doc">Getting Started</span></a> to install CODES, stage the Lotka–Volterra dataset, and run the CPU example locally or on Slurm.</p>
 <section id="from-config-to-task-list">
 <h2>From config to task list<a class="headerlink" href="#from-config-to-task-list" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
@@ -411,7 +416,7 @@
 </section>
 <section id="local-execution">
 <h2>Local execution<a class="headerlink" href="#local-execution" title="Link to this heading">#</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>run_training.py<span class="w"> </span>--config<span class="w"> </span>config.yaml
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_training.py<span class="w"> </span>--config<span class="w"> </span>configs/train_eval/config_minimal.yaml
 </pre></div>
 </div>
 <ul class="simple">
@@ -439,27 +444,80 @@ output is forwarded to the parent and saved in the task log. Direct model fittin
 and tuning retain their existing progress behavior.</p>
 </section>
 </section>
-<section id="running-inside-a-slurm-allocation">
-<h2>Running inside a Slurm allocation<a class="headerlink" href="#running-inside-a-slurm-allocation" title="Link to this heading">#</a></h2>
-<p>The local runner can execute inside one Slurm job. It does not submit jobs or distribute tasks across nodes. Use the logical CUDA indices visible within the allocation, without replacing Slurm’s <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code>. For a single allocated GPU:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">devices</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"cuda:0"</span><span class="p p-Indicator">]</span>
-<span class="nt">cpu_threads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<section id="training-with-a-slurm-array">
+<span id="slurm-training-array"></span><h2>Training with a Slurm array<a class="headerlink" href="#training-with-a-slurm-array" title="Link to this heading">#</a></h2>
+<p>Submit from the root of a workspace visible at the same path on every node.
+Use a fresh <code class="docutils literal notranslate"><span class="pre">training_id</span></code> and <a class="reference internal" href="../../getting-started.html#stage-dataset"><span class="std std-ref">stage the dataset</span></a>
+at <code class="docutils literal notranslate"><span class="pre">datasets/&lt;name&gt;/data.hdf5</span></code> before submitting. CODES saves the training config
+and assigns a fixed, zero-based index to each model, modality, and ensemble member.</p>
+<section id="submit-from-the-training-config">
+<span id="slurm-submit-config"></span><h3>Submit from the training config<a class="headerlink" href="#submit-from-the-training-config" title="Link to this heading">#</a></h3>
+<p>Add a top-level <code class="docutils literal notranslate"><span class="pre">slurm</span></code> block to the training YAML. This example uses one CPU
+thread per assignment and runs at most two assignments at a time.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">cpu_threads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">slurm</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">time</span><span class="p">:</span><span class="w"> </span><span class="s">"00:10:00"</span>
+<span class="w">  </span><span class="nt">cpus_per_task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">mem</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2G</span>
+<span class="w">  </span><span class="nt">max_parallel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">device</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cpu</span>
 </pre></div>
 </div>
-<p>An illustrative submission script, after installing and activating the environment:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_training.py<span class="w"> </span>--slurm<span class="w"> </span>submit<span class="w"> </span>--config<span class="w"> </span>config.yaml
+uv<span class="w"> </span>run<span class="w"> </span>run_training.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--config<span class="w"> </span>config.yaml
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">submit</span></code> prepares <code class="docutils literal notranslate"><span class="pre">trained/&lt;training_id&gt;/manifest.json</span></code>, submits the unfinished
+indices, and prints the Slurm job ID and manifest path. The job name defaults to
+<code class="docutils literal notranslate"><span class="pre">codes-train-&lt;training_id&gt;</span></code>. Set <code class="docutils literal notranslate"><span class="pre">slurm.job_name</span></code> to choose a custom name. Logs default to
+<code class="docutils literal notranslate"><span class="pre">slurm-logs/</span></code> beside the manifest. Once the array has stopped, rerun <code class="docutils literal notranslate"><span class="pre">submit</span></code>
+with the same config to retry unfinished assignments. Pass <code class="docutils literal notranslate"><span class="pre">--manifest</span></code> to
+use a different path, including an existing manifest.</p>
+<p>The worker uses the Python interpreter that ran <code class="docutils literal notranslate"><span class="pre">submit</span></code>. For a GPU job set
+<code class="docutils literal notranslate"><span class="pre">gres:</span> <span class="pre">'gpu:1'</span></code> and <code class="docutils literal notranslate"><span class="pre">device:</span> <span class="pre">'cuda:0'</span></code>. Other optional Slurm settings include
+<code class="docutils literal notranslate"><span class="pre">qos</span></code>, <code class="docutils literal notranslate"><span class="pre">partition</span></code>, <code class="docutils literal notranslate"><span class="pre">account</span></code>, <code class="docutils literal notranslate"><span class="pre">constraint</span></code>, <code class="docutils literal notranslate"><span class="pre">nodelist</span></code>, <code class="docutils literal notranslate"><span class="pre">reservation</span></code>, <code class="docutils literal notranslate"><span class="pre">job_name</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">log_dir</span></code>. Use <code class="docutils literal notranslate"><span class="pre">launcher</span></code> to name a site-local batch script that accepts a
+Python entry point and its arguments. CODES sets <code class="docutils literal notranslate"><span class="pre">CODES_PYTHON</span></code> for that launcher
+unless you supply it in the submission environment.</p>
+</section>
+<section id="prepare-and-submit-an-array-manually">
+<h3>Prepare and submit an array manually<a class="headerlink" href="#prepare-and-submit-an-array-manually" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_training.py<span class="w"> </span>--slurm<span class="w"> </span>prepare<span class="w"> </span>--config<span class="w"> </span>config.yaml<span class="w"> </span>--manifest<span class="w"> </span>training.json
+mkdir<span class="w"> </span>-p<span class="w"> </span>logs
+</pre></div>
+</div>
+<p>Save this launcher as <code class="docutils literal notranslate"><span class="pre">array-worker.sbatch</span></code>. Activate the project environment
+before submitting, or set <code class="docutils literal notranslate"><span class="pre">CODES_PYTHON</span></code> to its Python interpreter.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
-<span class="c1">#SBATCH --ntasks=1</span>
-<span class="c1">#SBATCH --gres=gpu:1</span>
-<span class="c1">#SBATCH --cpus-per-task=4</span>
-<span class="c1">#SBATCH --time=02:00:00</span>
-
 <span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<span class="nb">cd</span><span class="w"> </span>/path/to/CODES-Benchmark
-srun<span class="w"> </span>python<span class="w"> </span>run_training.py<span class="w"> </span>--config<span class="w"> </span>configs/train_eval/my_run.yaml
+<span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CODES_PYTHON</span><span class="k">:-</span><span class="nv">python3</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p>Adjust the resource requests, account, partition, time limit, paths and environment for your cluster. A multi-GPU allocation can use multiple visible indices in <code class="docutils literal notranslate"><span class="pre">devices</span></code>, with corresponding CPU and memory resources.</p>
-<p>The single-task executor, <code class="docutils literal notranslate"><span class="pre">codes.train.tasks.execute_training_task</span></code>, is separate from local scheduling. It trains and saves one task without changing the parent’s pending-task list or completion marker. This provides the execution boundary for future Slurm array workers; immutable manifests and independent-job coordination are not implemented yet. Tuning still uses its existing execution and storage mechanisms.</p>
+<p>Use the indices printed by <code class="docutils literal notranslate"><span class="pre">prepare</span></code>. This example runs six assignments with
+at most two jobs active and one GPU per worker. Set the account, partition, QoS,
+memory, and wall time for your cluster and workload. <a class="reference external" href="https://slurm.schedmd.com/job_array.html">Slurm job arrays</a></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sbatch<span class="w"> </span>--chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-5%2<span class="w"> </span>--ntasks<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--cpus-per-task<span class="o">=</span><span class="m">4</span><span class="w"> </span>--time<span class="o">=</span><span class="m">02</span>:00:00<span class="w"> </span>--output<span class="o">=</span><span class="s1">'logs/train-%A_%a.log'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>array-worker.sbatch<span class="w"> </span>run_training.py<span class="w"> </span>--slurm<span class="w"> </span>worker<span class="w"> </span>--manifest<span class="w"> </span>training.json<span class="w"> </span>--device<span class="w"> </span>cuda:0
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cuda:0</span></code> selects the first GPU visible to the allocation. Use <code class="docutils literal notranslate"><span class="pre">--device</span> <span class="pre">cpu</span></code>
+for a CPU job and allocate at least the number of threads set by <code class="docutils literal notranslate"><span class="pre">cpu_threads</span></code>
+in the training config. Each worker takes its assignment from
+<code class="docutils literal notranslate"><span class="pre">SLURM_ARRAY_TASK_ID</span></code> and saves its checkpoint before recording completion.
+The shared filesystem must support POSIX file locking across nodes.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_training.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--manifest<span class="w"> </span>training.json
+</pre></div>
+</div>
+<p>After the running array has stopped, use the reported retry indices in a new
+<code class="docutils literal notranslate"><span class="pre">sbatch</span> <span class="pre">--array</span></code> submission with the original manifest. Unfinished assignments
+start from the beginning. A repeated completed assignment exits successfully
+when its checkpoint and metadata still exist. The run ID is owned by the
+manifest and can be evaluated with the usual <code class="docutils literal notranslate"><span class="pre">run_eval.py</span></code> workflow.</p>
+<p>To use local multiprocessing inside a single allocation, submit
+<code class="docutils literal notranslate"><span class="pre">run_training.py</span> <span class="pre">--config</span> <span class="pre">config.yaml</span></code> with a separate run ID and configure
+<code class="docutils literal notranslate"><span class="pre">devices</span></code> for the number of slots in that allocation.</p>
+</section>
 </section>
 <section id="modalities-vs-evaluation-switches">
 <h2>Modalities vs. evaluation switches<a class="headerlink" href="#modalities-vs-evaluation-switches" title="Link to this heading">#</a></h2>
@@ -527,7 +585,11 @@ srun<span class="w"> </span>python<span class="w"> </span>run_training.py<span c
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#progress-and-task-logs">Progress and task logs</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-inside-a-slurm-allocation">Running inside a Slurm allocation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-with-a-slurm-array">Training with a Slurm array</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#submit-from-the-training-config">Submit from the training config</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prepare-and-submit-an-array-manually">Prepare and submit an array manually</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#modalities-vs-evaluation-switches">Modalities vs. evaluation switches</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practical-tips">Practical tips</a></li>
 </ul>

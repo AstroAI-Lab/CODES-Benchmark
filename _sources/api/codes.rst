@@ -14,6 +14,17 @@ Subpackages
    codes.tune
    codes.utils
 
+Submodules
+----------
+
+codes.slurm module
+------------------
+
+.. automodule:: codes.slurm
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 Module contents
 ---------------
 

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Extending The Benchmark &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>Extending The Benchmark &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -425,7 +425,7 @@
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">create_dataset</span></code> writes <code class="docutils literal notranslate"><span class="pre">datasets/my_new_dataset/data.hdf5</span></code> with the following groups: <code class="docutils literal notranslate"><span class="pre">train</span></code>, <code class="docutils literal notranslate"><span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">val</span></code>, optional <code class="docutils literal notranslate"><span class="pre">*_params</span></code>, and <code class="docutils literal notranslate"><span class="pre">timesteps</span></code>. The helper also ensures consistent shuffling and folder creation.</p>
 </li>
-<li><p><strong>Register the download link</strong> (optional) in <code class="docutils literal notranslate"><span class="pre">datasets/data_sources.yaml</span></code> so <code class="docutils literal notranslate"><span class="pre">scripts/download_datasets.py</span></code> knows where to fetch the data. The docs pull this file automatically, so your dataset will appear in the catalog without extra work.</p></li>
+<li><p><strong>Register the download link</strong> (optional) in <code class="docutils literal notranslate"><span class="pre">datasets/data_sources.yaml</span></code> so <code class="docutils literal notranslate"><span class="pre">codes.download_data</span></code> knows where to fetch the data. The docs use this file to build the dataset catalog.</p></li>
 <li><p><strong>Reference the dataset in configs</strong> via <code class="docutils literal notranslate"><span class="pre">dataset.name</span></code>. Log transforms / normalization flags in the config can stay unchanged unless your data needs special treatment.</p></li>
 </ol>
 <p>Once the folder exists, all CLI entry points (<code class="docutils literal notranslate"><span class="pre">run_training.py</span></code>, <code class="docutils literal notranslate"><span class="pre">run_eval.py</span></code>, <code class="docutils literal notranslate"><span class="pre">run_tuning.py</span></code>) will automatically pick it up based on <code class="docutils literal notranslate"><span class="pre">dataset.name</span></code>.</p>

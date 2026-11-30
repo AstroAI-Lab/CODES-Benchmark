@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>codes package &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>codes package &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -130,8 +130,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -377,6 +377,31 @@
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#subpackages">Subpackages</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#submodules">Submodules</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-codes.slurm">codes.slurm module</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions"><code class="docutils literal notranslate"><span class="pre">SlurmOptions</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.account"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.account</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.constraint"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.constraint</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.cpus_per_task"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.cpus_per_task</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.device"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.device</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.from_config"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.from_config()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.gres"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.gres</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.job_name"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.job_name</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.launcher"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.launcher</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.log_dir"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.log_dir</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.max_parallel"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.max_parallel</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.mem"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.mem</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.nodelist"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.nodelist</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.partition"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.partition</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.qos"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.qos</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.reservation"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.reservation</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.time"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.time</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.workers"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.workers</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.submit_array"><code class="docutils literal notranslate"><span class="pre">submit_array()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-codes">Module contents</a></li>
 </ul>
             </nav>
@@ -445,6 +470,7 @@
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_plots.plot_generalization_error_comparison"><code class="docutils literal notranslate"><span class="pre">plot_generalization_error_comparison()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_plots.plot_generalization_errors"><code class="docutils literal notranslate"><span class="pre">plot_generalization_errors()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_plots.plot_gradients_heatmap"><code class="docutils literal notranslate"><span class="pre">plot_gradients_heatmap()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_plots.plot_inference_workloads"><code class="docutils literal notranslate"><span class="pre">plot_inference_workloads()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_plots.plot_loss_comparison"><code class="docutils literal notranslate"><span class="pre">plot_loss_comparison()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_plots.plot_loss_comparison_equal"><code class="docutils literal notranslate"><span class="pre">plot_loss_comparison_equal()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_plots.plot_loss_comparison_train_duration"><code class="docutils literal notranslate"><span class="pre">plot_loss_comparison_train_duration()</span></code></a></li>
@@ -477,12 +503,27 @@
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.get_model_config"><code class="docutils literal notranslate"><span class="pre">get_model_config()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.get_required_models_list"><code class="docutils literal notranslate"><span class="pre">get_required_models_list()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.get_surrogate"><code class="docutils literal notranslate"><span class="pre">get_surrogate()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.inference_batch_size"><code class="docutils literal notranslate"><span class="pre">inference_batch_size()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.inference_timing_metadata"><code class="docutils literal notranslate"><span class="pre">inference_timing_metadata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.load_model"><code class="docutils literal notranslate"><span class="pre">load_model()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.make_comparison_csv"><code class="docutils literal notranslate"><span class="pre">make_comparison_csv()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.measure_inference_time"><code class="docutils literal notranslate"><span class="pre">measure_inference_time()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.measure_memory_footprint"><code class="docutils literal notranslate"><span class="pre">measure_memory_footprint()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.save_table_csv"><code class="docutils literal notranslate"><span class="pre">save_table_csv()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.bench_utils.write_metrics_to_yaml"><code class="docutils literal notranslate"><span class="pre">write_metrics_to_yaml()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="codes.benchmark.html#module-codes.benchmark.host_io">codes.benchmark.host_io module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.host_io.load_physical_validation_inputs"><code class="docutils literal notranslate"><span class="pre">load_physical_validation_inputs()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.host_io.pack_model_inputs"><code class="docutils literal notranslate"><span class="pre">pack_model_inputs()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.host_io.unpack_model_outputs"><code class="docutils literal notranslate"><span class="pre">unpack_model_outputs()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="codes.benchmark.html#module-codes.benchmark.workload_timing">codes.benchmark.workload_timing module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.workload_timing.select_horizons"><code class="docutils literal notranslate"><span class="pre">select_horizons()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.workload_timing.time_endpoint_workload"><code class="docutils literal notranslate"><span class="pre">time_endpoint_workload()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.workload_timing.time_host_to_host_workloads"><code class="docutils literal notranslate"><span class="pre">time_host_to_host_workloads()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.benchmark.html#codes.benchmark.workload_timing.time_inference_workloads"><code class="docutils literal notranslate"><span class="pre">time_inference_workloads()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="codes.benchmark.html#module-codes.benchmark">Module contents</a><ul>
@@ -692,6 +733,7 @@
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentNeuralODE.create_dataloader"><code class="docutils literal notranslate"><span class="pre">LatentNeuralODE.create_dataloader()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentNeuralODE.fit"><code class="docutils literal notranslate"><span class="pre">LatentNeuralODE.fit()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentNeuralODE.forward"><code class="docutils literal notranslate"><span class="pre">LatentNeuralODE.forward()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentNeuralODE.forward_from_state"><code class="docutils literal notranslate"><span class="pre">LatentNeuralODE.forward_from_state()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentNeuralODE.prepare_data"><code class="docutils literal notranslate"><span class="pre">LatentNeuralODE.prepare_data()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentNeuralODE.training_loss"><code class="docutils literal notranslate"><span class="pre">LatentNeuralODE.training_loss()</span></code></a></li>
 </ul>
@@ -700,6 +742,7 @@
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentPoly.create_dataloader"><code class="docutils literal notranslate"><span class="pre">LatentPoly.create_dataloader()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentPoly.fit"><code class="docutils literal notranslate"><span class="pre">LatentPoly.fit()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentPoly.forward"><code class="docutils literal notranslate"><span class="pre">LatentPoly.forward()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentPoly.forward_from_state"><code class="docutils literal notranslate"><span class="pre">LatentPoly.forward_from_state()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentPoly.prepare_data"><code class="docutils literal notranslate"><span class="pre">LatentPoly.prepare_data()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.LatentPoly.training_loss"><code class="docutils literal notranslate"><span class="pre">LatentPoly.training_loss()</span></code></a></li>
 </ul>
@@ -707,6 +750,7 @@
 <li class="toctree-l3"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.ModelWrapper"><code class="docutils literal notranslate"><span class="pre">ModelWrapper</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.ModelWrapper.first_derivative"><code class="docutils literal notranslate"><span class="pre">ModelWrapper.first_derivative()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.ModelWrapper.forward"><code class="docutils literal notranslate"><span class="pre">ModelWrapper.forward()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.ModelWrapper.forward_from_state"><code class="docutils literal notranslate"><span class="pre">ModelWrapper.forward_from_state()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.ModelWrapper.identity_loss"><code class="docutils literal notranslate"><span class="pre">ModelWrapper.identity_loss()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.ModelWrapper.second_derivative"><code class="docutils literal notranslate"><span class="pre">ModelWrapper.second_derivative()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.surrogates.html#codes.surrogates.ModelWrapper.total_loss"><code class="docutils literal notranslate"><span class="pre">ModelWrapper.total_loss()</span></code></a></li>
@@ -762,6 +806,14 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="codes.train.html#codes.train.progress.current_reporter"><code class="docutils literal notranslate"><span class="pre">current_reporter()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.train.html#codes.train.progress.worker_reporting"><code class="docutils literal notranslate"><span class="pre">worker_reporting()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="codes.train.html#module-codes.train.slurm">codes.train.slurm module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="codes.train.html#codes.train.slurm.prepare_training"><code class="docutils literal notranslate"><span class="pre">prepare_training()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.train.html#codes.train.slurm.run_worker"><code class="docutils literal notranslate"><span class="pre">run_worker()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.train.html#codes.train.slurm.training_lock"><code class="docutils literal notranslate"><span class="pre">training_lock()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.train.html#codes.train.slurm.training_status"><code class="docutils literal notranslate"><span class="pre">training_status()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.train.html#codes.train.slurm.unfinished_training_indices"><code class="docutils literal notranslate"><span class="pre">unfinished_training_indices()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="codes.train.html#module-codes.train.tasks">codes.train.tasks module</a><ul>
@@ -823,22 +875,47 @@
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.optuna_fcts.MaxValidTrialsCallback"><code class="docutils literal notranslate"><span class="pre">MaxValidTrialsCallback</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.optuna_fcts.build_fine_optuna_params"><code class="docutils literal notranslate"><span class="pre">build_fine_optuna_params()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.optuna_fcts.create_objective"><code class="docutils literal notranslate"><span class="pre">create_objective()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.optuna_fcts.endpoint_timing_protocol"><code class="docutils literal notranslate"><span class="pre">endpoint_timing_protocol()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.optuna_fcts.ensure_study_timing"><code class="docutils literal notranslate"><span class="pre">ensure_study_timing()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.optuna_fcts.load_yaml_config"><code class="docutils literal notranslate"><span class="pre">load_yaml_config()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.optuna_fcts.make_optuna_params"><code class="docutils literal notranslate"><span class="pre">make_optuna_params()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.optuna_fcts.maybe_set_runtime_threshold"><code class="docutils literal notranslate"><span class="pre">maybe_set_runtime_threshold()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.optuna_fcts.training_run"><code class="docutils literal notranslate"><span class="pre">training_run()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="codes.tune.html#module-codes.tune.pareto_pruning">codes.tune.pareto_pruning module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.pareto_pruning.assess_checkpoint"><code class="docutils literal notranslate"><span class="pre">assess_checkpoint()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.pareto_pruning.checkpoint_epochs"><code class="docutils literal notranslate"><span class="pre">checkpoint_epochs()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.pareto_pruning.parse_pareto_pruning"><code class="docutils literal notranslate"><span class="pre">parse_pareto_pruning()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="codes.tune.html#module-codes.tune.postgres_fcts">codes.tune.postgres_fcts module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.postgres_fcts.initialize_optuna_database"><code class="docutils literal notranslate"><span class="pre">initialize_optuna_database()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="codes.tune.html#module-codes.tune.slurm">codes.tune.slurm module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.slurm.prepare"><code class="docutils literal notranslate"><span class="pre">prepare()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.slurm.status"><code class="docutils literal notranslate"><span class="pre">status()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.slurm.worker"><code class="docutils literal notranslate"><span class="pre">worker()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="codes.tune.html#module-codes.tune.storage">codes.tune.storage module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.storage.create_optuna_storage"><code class="docutils literal notranslate"><span class="pre">create_optuna_storage()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.storage.postgres_environment_url"><code class="docutils literal notranslate"><span class="pre">postgres_environment_url()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.storage.storage_metadata"><code class="docutils literal notranslate"><span class="pre">storage_metadata()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="codes.tune.html#module-codes.tune.tune_utils">codes.tune.tune_utils module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.apply_tuning_defaults"><code class="docutils literal notranslate"><span class="pre">apply_tuning_defaults()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.build_study_names"><code class="docutils literal notranslate"><span class="pre">build_study_names()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.copy_config"><code class="docutils literal notranslate"><span class="pre">copy_config()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.count_tuning_trials"><code class="docutils literal notranslate"><span class="pre">count_tuning_trials()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.create_sampler"><code class="docutils literal notranslate"><span class="pre">create_sampler()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.delete_studies_if_requested"><code class="docutils literal notranslate"><span class="pre">delete_studies_if_requested()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.is_pareto_pruned"><code class="docutils literal notranslate"><span class="pre">is_pareto_pruned()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.is_valid_complete"><code class="docutils literal notranslate"><span class="pre">is_valid_complete()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.prepare_workspace"><code class="docutils literal notranslate"><span class="pre">prepare_workspace()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.sampler_name"><code class="docutils literal notranslate"><span class="pre">sampler_name()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.tune_utils.yes_no"><code class="docutils literal notranslate"><span class="pre">yes_no()</span></code></a></li>
 </ul>
 </li>
@@ -850,6 +927,8 @@
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.copy_config"><code class="docutils literal notranslate"><span class="pre">copy_config()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.create_objective"><code class="docutils literal notranslate"><span class="pre">create_objective()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.delete_studies_if_requested"><code class="docutils literal notranslate"><span class="pre">delete_studies_if_requested()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.endpoint_timing_protocol"><code class="docutils literal notranslate"><span class="pre">endpoint_timing_protocol()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.ensure_study_timing"><code class="docutils literal notranslate"><span class="pre">ensure_study_timing()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.initialize_optuna_database"><code class="docutils literal notranslate"><span class="pre">initialize_optuna_database()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.load_model_test_losses"><code class="docutils literal notranslate"><span class="pre">load_model_test_losses()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.load_study_config"><code class="docutils literal notranslate"><span class="pre">load_study_config()</span></code></a></li>
@@ -938,6 +1017,120 @@
 </ul>
 </div>
 </section>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading">#</a></h2>
+</section>
+<section id="module-codes.slurm">
+<span id="codes-slurm-module"></span><h2>codes.slurm module<a class="headerlink" href="#module-codes.slurm" title="Link to this heading">#</a></h2>
+<p>Shared Slurm submission options and safe array submission helper.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">codes.slurm.</span></span><span class="sig-name descname"><span class="pre">SlurmOptions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpus_per_task</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">account</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mem</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gres</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">constraint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodelist</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reservation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">job_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_parallel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">launcher</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.slurm.SlurmOptions" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.account">
+<span class="sig-name descname"><span class="pre">account</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.account" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.constraint">
+<span class="sig-name descname"><span class="pre">constraint</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.constraint" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.cpus_per_task">
+<span class="sig-name descname"><span class="pre">cpus_per_task</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.cpus_per_task" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.device">
+<span class="sig-name descname"><span class="pre">device</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'cpu'</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.device" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.from_config">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.slurm.SlurmOptions.from_config" title="Link to this definition">#</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#codes.slurm.SlurmOptions" title="codes.slurm.SlurmOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">SlurmOptions</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.gres">
+<span class="sig-name descname"><span class="pre">gres</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.gres" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.job_name">
+<span class="sig-name descname"><span class="pre">job_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.job_name" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.launcher">
+<span class="sig-name descname"><span class="pre">launcher</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.launcher" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.log_dir">
+<span class="sig-name descname"><span class="pre">log_dir</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.log_dir" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.max_parallel">
+<span class="sig-name descname"><span class="pre">max_parallel</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.max_parallel" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.mem">
+<span class="sig-name descname"><span class="pre">mem</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.mem" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.nodelist">
+<span class="sig-name descname"><span class="pre">nodelist</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.nodelist" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.partition">
+<span class="sig-name descname"><span class="pre">partition</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.partition" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.qos">
+<span class="sig-name descname"><span class="pre">qos</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.qos" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.reservation">
+<span class="sig-name descname"><span class="pre">reservation</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.reservation" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.time">
+<span class="sig-name descname"><span class="pre">time</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.time" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="codes.slurm.SlurmOptions.workers">
+<span class="sig-name descname"><span class="pre">workers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#codes.slurm.SlurmOptions.workers" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="codes.slurm.submit_array">
+<span class="sig-prename descclassname"><span class="pre">codes.slurm.</span></span><span class="sig-name descname"><span class="pre">submit_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">manifest</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">worker_args</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_job_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.slurm.submit_array" title="Link to this definition">#</a></dt>
+<dd><p>Submit array indices and return the parsable Slurm job id.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="module-codes">
 <span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-codes" title="Link to this heading">#</a></h2>
 </section>
@@ -973,6 +1166,31 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#subpackages">Subpackages</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#submodules">Submodules</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-codes.slurm">codes.slurm module</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions"><code class="docutils literal notranslate"><span class="pre">SlurmOptions</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.account"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.account</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.constraint"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.constraint</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.cpus_per_task"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.cpus_per_task</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.device"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.device</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.from_config"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.from_config()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.gres"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.gres</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.job_name"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.job_name</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.launcher"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.launcher</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.log_dir"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.log_dir</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.max_parallel"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.max_parallel</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.mem"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.mem</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.nodelist"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.nodelist</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.partition"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.partition</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.qos"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.qos</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.reservation"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.reservation</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.time"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.time</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.workers"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.workers</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.submit_array"><code class="docutils literal notranslate"><span class="pre">submit_array()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-codes">Module contents</a></li>
 </ul>
   </nav></div>

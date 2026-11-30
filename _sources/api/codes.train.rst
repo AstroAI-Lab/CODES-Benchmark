@@ -12,6 +12,14 @@ codes.train.progress module
    :show-inheritance:
    :undoc-members:
 
+codes.train.slurm module
+------------------------
+
+.. automodule:: codes.train.slurm
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 codes.train.tasks module
 ------------------------
 

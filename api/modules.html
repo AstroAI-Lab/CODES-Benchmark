@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>codes &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>codes &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -391,6 +391,8 @@
 <li class="toctree-l4"><a class="reference internal" href="codes.benchmark.html#module-codes.benchmark.bench_fcts">codes.benchmark.bench_fcts module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.benchmark.html#module-codes.benchmark.bench_plots">codes.benchmark.bench_plots module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.benchmark.html#module-codes.benchmark.bench_utils">codes.benchmark.bench_utils module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.benchmark.html#module-codes.benchmark.host_io">codes.benchmark.host_io module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.benchmark.html#module-codes.benchmark.workload_timing">codes.benchmark.workload_timing module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.benchmark.html#module-codes.benchmark">Module contents</a></li>
 </ul>
 </li>
@@ -411,6 +413,7 @@
 <li class="toctree-l3"><a class="reference internal" href="codes.train.html">codes.train package</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="codes.train.html#submodules">Submodules</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.train.html#module-codes.train.progress">codes.train.progress module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.train.html#module-codes.train.slurm">codes.train.slurm module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.train.html#module-codes.train.tasks">codes.train.tasks module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.train.html#module-codes.train.train_fcts">codes.train.train_fcts module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.train.html#module-codes.train">Module contents</a></li>
@@ -421,7 +424,10 @@
 <li class="toctree-l4"><a class="reference internal" href="codes.tune.html#module-codes.tune.evaluate_study">codes.tune.evaluate_study module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.tune.html#module-codes.tune.evaluate_tuning">codes.tune.evaluate_tuning module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.tune.html#module-codes.tune.optuna_fcts">codes.tune.optuna_fcts module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.tune.html#module-codes.tune.pareto_pruning">codes.tune.pareto_pruning module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.tune.html#module-codes.tune.postgres_fcts">codes.tune.postgres_fcts module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.tune.html#module-codes.tune.slurm">codes.tune.slurm module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.tune.html#module-codes.tune.storage">codes.tune.storage module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.tune.html#module-codes.tune.tune_utils">codes.tune.tune_utils module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codes.tune.html#module-codes.tune">Module contents</a></li>
 </ul>
@@ -433,6 +439,31 @@
 <li class="toctree-l4"><a class="reference internal" href="codes.utils.html#module-codes.utils">Module contents</a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="codes.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="codes.html#module-codes.slurm">codes.slurm module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions"><code class="docutils literal notranslate"><span class="pre">SlurmOptions</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.account"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.account</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.constraint"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.constraint</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.cpus_per_task"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.cpus_per_task</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.device"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.device</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.from_config"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.from_config()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.gres"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.gres</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.job_name"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.job_name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.launcher"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.launcher</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.log_dir"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.log_dir</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.max_parallel"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.max_parallel</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.mem"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.mem</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.nodelist"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.nodelist</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.partition"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.partition</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.qos"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.qos</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.reservation"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.reservation</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.time"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.time</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codes.html#codes.slurm.SlurmOptions.workers"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.workers</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="codes.html#codes.slurm.submit_array"><code class="docutils literal notranslate"><span class="pre">submit_array()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="codes.html#module-codes">Module contents</a></li>

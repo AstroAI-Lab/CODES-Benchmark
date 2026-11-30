@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Hyperparameter Tuning &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>Hyperparameter Tuning &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../../_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="../../_static/documentation_options.js?v=83a61292"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -378,15 +378,30 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrochemistry-campaign">0.3.0 astrochemistry campaign</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#workspace-layout">Workspace layout</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#config-anatomy">Config anatomy</a><ul class="visible nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#key-sections">Key sections</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-run-tuning-py-does">What <code class="docutils literal notranslate"><span class="pre">run_tuning.py</span></code> does</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-run-tuning-py-does">What <code class="docutils literal notranslate"><span class="pre">run_tuning.py</span></code> does</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sampler-selection">Sampler selection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inference-timing-and-existing-studies">Inference timing and existing studies</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checkpoint-pareto-pruning">Checkpoint Pareto pruning</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tuning-with-a-slurm-array">Tuning with a Slurm array</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#submit-from-the-tuning-config">Submit from the tuning config</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prepare-and-submit-an-array-manually">Prepare and submit an array manually</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capturing-the-best-hyperparameters">Capturing the best hyperparameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#storage-options">Storage options</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#journal-default">Journal (default)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#existing-postgresql-service">Existing PostgreSQL service</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#advanced-options">Advanced options</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#postgres-storage">Postgres storage</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fine-tuning-stage">Fine-tuning stage</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#conditional-parameter-sampling">Conditional parameter sampling</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-based-pruning">Time-based pruning</a></li>
@@ -406,22 +421,39 @@
   <section id="hyperparameter-tuning">
 <h1>Hyperparameter Tuning<a class="headerlink" href="#hyperparameter-tuning" title="Link to this heading">#</a></h1>
 <p>Optuna powers the tuning stage. Each study runs inside <code class="docutils literal notranslate"><span class="pre">run_tuning.py</span></code>, which manages device pools, Optuna storage, and all surrogate-specific settings.</p>
+<p>For a first run, follow <a class="reference internal" href="../../getting-started.html"><span class="std std-doc">Getting Started</span></a> to install CODES, stage the Lotka–Volterra dataset, and run four CPU trials locally or on Slurm.</p>
+<section id="astrochemistry-campaign">
+<h2>0.3.0 astrochemistry campaign<a class="headerlink" href="#astrochemistry-campaign" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">configs/tuning/v0.3.0/</span></code> contains one configuration per astrochemistry dataset.
+Each covers six architectures with fixed training batches from the RTX 2080 Ti
+pilot, full training data, and 15 trial slots per distinct search-space key.
+The configs specify 4,000 epochs, multi-objective TPE, and checkpoint Pareto
+pruning. Endpoint timing uses 512 device-resident states and queries each
+horizon directly. Rollout evaluation and finetuning have their own settings.</p>
+<p>Before submitting, set <code class="docutils literal notranslate"><span class="pre">slurm.time</span></code> for your site and choose a consistent GPU
+type for the study. The configs request one GPU per worker and use journal
+storage. Select one surrogate per submission with <code class="docutils literal notranslate"><span class="pre">--study</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>submit<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--config<span class="w"> </span>configs/tuning/v0.3.0/cloud_parametric.yaml<span class="w"> </span>--study<span class="w"> </span>MultiONetResidual
+</pre></div>
+</div>
+</section>
 <section id="workspace-layout">
 <h2>Workspace layout<a class="headerlink" href="#workspace-layout" title="Link to this heading">#</a></h2>
 <ol class="arabic">
-<li><p>Create a config file under <code class="docutils literal notranslate"><span class="pre">configs/tuning/</span></code> (for example <code class="docutils literal notranslate"><span class="pre">configs/tuning/sqlite_quickstart.yaml</span></code>). Each config must contain a unique <code class="docutils literal notranslate"><span class="pre">tuning_id</span></code>.</p></li>
+<li><p>Copy <code class="docutils literal notranslate"><span class="pre">configs/tuning/config_smoke.yaml</span></code> and give the copy its own <code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> when changing the dataset or search space.</p></li>
 <li><p>Launch the tuner and pass the config path:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>run_tuning.py<span class="w"> </span>--config<span class="w"> </span>configs/tuning/sqlite_quickstart.yaml
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--config<span class="w"> </span>configs/tuning/config_smoke.yaml
 </pre></div>
 </div>
 </li>
 <li><p>CODES copies the config into <code class="docutils literal notranslate"><span class="pre">tuned/&lt;tuning_id&gt;/optuna_config.yaml</span></code> for reproducibility. On subsequent runs it compares the stored copy against the newly provided file and asks whether you want to reuse the stored config, overwrite it (the old one is backed up), or abort.</p></li>
 </ol>
-<p><code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> becomes the prefix for all Optuna studies (e.g., <code class="docutils literal notranslate"><span class="pre">primordial_MultiONet</span></code>). The script also creates <code class="docutils literal notranslate"><span class="pre">tuned/&lt;tuning_id&gt;/models/</span></code> to store intermediate checkpoints when you enable pruning.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> becomes the prefix for all Optuna studies, for example <code class="docutils literal notranslate"><span class="pre">primordial_multionet</span></code>. The script creates <code class="docutils literal notranslate"><span class="pre">tuned/&lt;tuning_id&gt;/models/</span></code> to store trial checkpoints.</p>
 </section>
 <section id="config-anatomy">
 <h2>Config anatomy<a class="headerlink" href="#config-anatomy" title="Link to this heading">#</a></h2>
-<p>Below is a condensed version of <code class="docutils literal notranslate"><span class="pre">configs/tuning/sqlite_quickstart.yaml</span></code> using SQLite storage for zero setup. Adjust datasets/surrogates as needed.</p>
+<p>This example uses the default journal storage. For a smoke test, use <code class="docutils literal notranslate"><span class="pre">configs/tuning/config_smoke.yaml</span></code> as shipped.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">42</span>
 <span class="nt">tuning_id</span><span class="p">:</span><span class="w"> </span><span class="s">"primordial"</span>
 <span class="nt">dataset</span><span class="p">:</span>
@@ -432,10 +464,6 @@
 <span class="nt">prune</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">multi_objective</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">population_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span>
-
-<span class="nt">storage</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">backend</span><span class="p">:</span><span class="w"> </span><span class="s">"sqlite"</span>
-<span class="w">  </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"tuned/primordial/primordial.db"</span>
 
 <span class="nt">surrogates</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MultiONet</span>
@@ -465,18 +493,12 @@
 <h3>Key sections<a class="headerlink" href="#key-sections" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><strong>dataset</strong> — mirrors the training config and ensures Optuna downloads/configures the same data pipeline.</p></li>
-<li><p><strong>devices</strong> — every entry becomes a worker slot. <code class="docutils literal notranslate"><span class="pre">run_tuning.py</span></code> keeps a queue (<code class="docutils literal notranslate"><span class="pre">queue.Queue</span></code>) of device tokens and runs Optuna with <code class="docutils literal notranslate"><span class="pre">n_jobs</span> <span class="pre">=</span> <span class="pre">len(devices)</span></code>. SQLite storage warns about concurrent writers; you can list multiple devices, but heavy parallelism works best with Postgres.</p></li>
-<li><p><strong>storage</strong> — choose between <code class="docutils literal notranslate"><span class="pre">sqlite</span></code> (single-file DB, no external services) and <code class="docutils literal notranslate"><span class="pre">postgres</span></code> (scales to many workers). If omitted, CODES defaults to Postgres for backward compatibility and expects <code class="docutils literal notranslate"><span class="pre">postgres_config</span></code> to be present.</p></li>
-<li><p><strong>postgres_config</strong> — only required when <code class="docutils literal notranslate"><span class="pre">storage.backend:</span> <span class="pre">&quot;postgres&quot;</span></code>. Supports</p>
-<ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">local</span></code>: launches/validates a local PostgreSQL instance (binaries in <code class="docutils literal notranslate"><span class="pre">database_folder</span></code>).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">remote</span></code>: connects to an existing server (set <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">port</span></code>, <code class="docutils literal notranslate"><span class="pre">user</span></code>, and optionally <code class="docutils literal notranslate"><span class="pre">password</span></code> or rely on <code class="docutils literal notranslate"><span class="pre">PGPASSWORD</span></code>).</p></li>
-</ul>
-</li>
+<li><p><strong>devices</strong> — each entry is a local worker slot. For Slurm use <code class="docutils literal notranslate"><span class="pre">slurm.workers</span></code> and <code class="docutils literal notranslate"><span class="pre">slurm.device</span></code> to set the array size and per-worker device.</p></li>
+<li><p><strong>storage</strong> — omit this block to use <code class="docutils literal notranslate"><span class="pre">tuned/&lt;tuning_id&gt;/optuna.journal</span></code>. Set <code class="docutils literal notranslate"><span class="pre">storage.backend</span></code> explicitly to use a different backend. See <a class="reference internal" href="#tuning-storage-options"><span class="std std-ref">storage options</span></a>.</p></li>
 <li><p><strong>surrogates</strong> — per-architecture specs. Each entry sets:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">batch_size</span></code> / <code class="docutils literal notranslate"><span class="pre">epochs</span></code>: used to build the objective.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">trials</span></code>: maximum valid trials for that surrogate.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trials</span></code>: target number of trial slots for that surrogate. A successful trial uses one slot. With checkpoint Pareto pruning enabled, a trial stopped by that policy also uses one slot.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">optuna_params</span></code>: the search space. The keys correspond to attributes on the surrogate’s config dataclass; Optuna writes the sampled values into that config before training.</p></li>
 </ul>
 </li>
@@ -488,32 +510,210 @@
 <h2>What <code class="docutils literal notranslate"><span class="pre">run_tuning.py</span></code> does<a class="headerlink" href="#what-run-tuning-py-does" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>Loads the YAML and copies it into <code class="docutils literal notranslate"><span class="pre">tuned/&lt;tuning_id&gt;/</span></code> (via <code class="docutils literal notranslate"><span class="pre">prepare_workspace</span></code>).</p></li>
-<li><p>Initializes the Optuna database (SQLite file or Postgres), prompting if a study with the same <code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> already exists.</p></li>
-<li><p>Downloads the dataset once per run.
-4. Iterates over the <code class="docutils literal notranslate"><span class="pre">surrogates</span></code> list. For each surrogate it:
-- Builds a study name (<code class="docutils literal notranslate"><span class="pre">&lt;tuning_id&gt;_&lt;surrogate&gt;</span></code>).
-- Selects the sampler/pruner (<code class="docutils literal notranslate"><span class="pre">TPESampler</span></code> + Hyperband or NSGA-II with no pruning).
-- Creates a device queue and <code class="docutils literal notranslate"><span class="pre">objective_fn</span> <span class="pre">=</span> <span class="pre">create_objective(...)</span></code>.</p>
+<li><p>Opens the configured Optuna storage and loads or creates each study.</p></li>
+<li><p>Downloads the dataset once per run.</p></li>
+<li><p>Iterates over the <code class="docutils literal notranslate"><span class="pre">surrogates</span></code> list. For each surrogate it:</p>
 <ul class="simple">
+<li><p>Builds a study name (<code class="docutils literal notranslate"><span class="pre">&lt;tuning_id&gt;_&lt;surrogate&gt;</span></code>).</p></li>
+<li><p>Selects the sampler (<code class="docutils literal notranslate"><span class="pre">TPESampler</span></code> or NSGA-II) and the configured pruning rules.</p></li>
+<li><p>Creates a device queue and <code class="docutils literal notranslate"><span class="pre">objective_fn</span> <span class="pre">=</span> <span class="pre">create_objective(...)</span></code>.</p></li>
 <li><p>Calls <code class="docutils literal notranslate"><span class="pre">study.optimize()</span></code> with <code class="docutils literal notranslate"><span class="pre">n_jobs=len(devices)</span></code>. Each Optuna worker pulls a device token, trains a model with the sampled hyperparameters, and returns the objective(s).</p></li>
-<li><p>Tracks ETA via <code class="docutils literal notranslate"><span class="pre">tqdm</span></code>. The helper <code class="docutils literal notranslate"><span class="pre">MaxValidTrialsCallback</span></code> stops once enough successful trials finished (OOM and time-pruned trials are ignored).</p></li>
+<li><p>Tracks progress and ETA via <code class="docutils literal notranslate"><span class="pre">tqdm</span></code>.</p></li>
 </ul>
 </li>
 </ol>
-<p>You can resume a study by rerunning the same command; Optuna reuses the storage and continues sampling until <code class="docutils literal notranslate"><span class="pre">n_trials</span></code> valid runs exist. Trial budgets are usually sized heuristically (e.g., <code class="docutils literal notranslate"><span class="pre">~15</span> <span class="pre">×</span></code> the number of tuned hyperparameters), but you can override per surrogate via the <code class="docutils literal notranslate"><span class="pre">trials</span></code> field.</p>
+<p>You can resume a study by rerunning the same command. Optuna reuses existing trials in the study’s storage. Set <code class="docutils literal notranslate"><span class="pre">trials</span></code> for each surrogate to size the search budget, for example at 15 times the number of tuned hyperparameters.</p>
+<section id="sampler-selection">
+<h3>Sampler selection<a class="headerlink" href="#sampler-selection" title="Link to this heading">#</a></h3>
+<p>Set <code class="docutils literal notranslate"><span class="pre">sampler:</span> <span class="pre">tpe</span></code> to use Optuna’s TPE sampler for a multi-objective study.
+Set <code class="docutils literal notranslate"><span class="pre">sampler:</span> <span class="pre">nsgaii</span></code> to select NSGA-II explicitly. With <code class="docutils literal notranslate"><span class="pre">sampler</span></code> omitted,
+CODES uses NSGA-II for multi-objective tuning and TPE for single-objective
+tuning. The same setting applies to local tuning and Slurm workers.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">multi_objective</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">sampler</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tpe</span>
+</pre></div>
+</div>
+<p>Use separate tuning IDs for sampler comparisons. The sampler is fixed when
+resuming a study. <code class="docutils literal notranslate"><span class="pre">population_size</span></code> applies to NSGA-II.</p>
+</section>
+<section id="inference-timing-and-existing-studies">
+<h3>Inference timing and existing studies<a class="headerlink" href="#inference-timing-and-existing-studies" title="Link to this heading">#</a></h3>
+<p>Multi-objective tuning and refinement use the endpoint request from the
+<a class="reference internal" href="evaluation.html"><span class="std std-doc">evaluation timing suite</span></a>. All candidates get the same batch of
+held-out initial states and parameters, already resident on the device. The
+inference batch size is independent of the training batch size.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">inference_timing</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">512</span>
+<span class="w">  </span><span class="c1"># rollout_step: 0.01  # optional maximum substep in dataset time units</span>
+</pre></div>
+</div>
+<p>The endpoint horizons are the first positive elapsed time, the recorded time
+nearest the geometric midpoint on a log scale, and the full stored span.
+For Lotka–Volterra, those elapsed times are 1, 10, and 100. CODES measures one
+warm-up and five synchronized repetitions per horizon, then takes the geometric
+mean of the median batch latencies as the timing objective in seconds. The
+accuracy objective still measures error over the held-out trajectories.</p>
+<p>CODES reads the HDF5 split named <code class="docutils literal notranslate"><span class="pre">test</span></code> for tuning checkpoint selection and
+for both checkpoint and final HPO objectives. Benchmark evaluation reads the
+separate HDF5 split named <code class="docutils literal notranslate"><span class="pre">val</span></code>.</p>
+<p>The study records the timing protocol and fixed configuration. Trials record
+the device, batch size, selected horizons, and individual latencies. Use a new
+<code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> or study name when changing the timing settings or moving a study
+from the previous full-loader objective. Existing single-objective accuracy
+studies can still resume. Keep host type and accelerator settings consistent
+across the workers in a timed study.</p>
+</section>
+<section id="checkpoint-pareto-pruning">
+<h3>Checkpoint Pareto pruning<a class="headerlink" href="#checkpoint-pareto-pruning" title="Link to this heading">#</a></h3>
+<p>Checkpoint pruning is opt-in for studies with <code class="docutils literal notranslate"><span class="pre">multi_objective:</span> <span class="pre">true</span></code>. Start
+with a separate <code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> and run a representative shadow study before
+enabling it for a campaign.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">multi_objective</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">multi_objective_pruning</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shadow</span>
+<span class="w">  </span><span class="nt">checkpoints</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0.20</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.40</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.70</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">peer_warmup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
+<span class="w">  </span><span class="nt">error_gap</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.02</span>
+<span class="w">  </span><span class="nt">latency_margin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.10</span>
+<span class="w">  </span><span class="nt">max_recent_error_improvement</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span>
+</pre></div>
+</div>
+<p>At each checkpoint, CODES measures the same held-out error percentile and the
+same device-resident endpoint latency used in the final objectives. Every
+checkpoint has its own set of observed peers in the same study. Once at least
+eight peers have reached that point, a trial counts as dominated if a single
+peer has at least 0.02 lower error and 10% lower latency. Requiring a clear latency
+advantage reduces the chance of pruning a fast candidate when timings are
+noisy. Set <code class="docutils literal notranslate"><span class="pre">latency_margin:</span> <span class="pre">0</span></code> to let a peer with the same measured latency
+qualify if your shadow run supports that choice. The default rule requires
+two successive dominated checkpoints and at most 5% error improvement in each
+of the two most recent checkpoint intervals, or in the one observed interval
+at the second checkpoint. A trial with recent gains can continue even
+when it trails at two checkpoints. The comparison is asynchronous, so which
+peers are available depends on the order in which workers reach each checkpoint.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">shadow</span></code> mode, <code class="docutils literal notranslate"><span class="pre">pareto_would_prune</span></code> records the first qualifying checkpoint
+and the trial continues. Check those trials against the final <code class="docutils literal notranslate"><span class="pre">study.best_trials</span></code>
+and compare the proposed savings against the overhead of measuring checkpoints.
+For example, the following works with the default journal backend from the repo root.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalStorage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages.journal</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalFileBackend</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">load_study</span><span class="p">(</span>
+    <span class="n">study_name</span><span class="o">=</span><span class="s2">"my_shadow_fullyconnected"</span><span class="p">,</span>
+    <span class="n">storage</span><span class="o">=</span><span class="n">JournalStorage</span><span class="p">(</span><span class="n">JournalFileBackend</span><span class="p">(</span><span class="s2">"tuned/my_shadow/optuna.journal"</span><span class="p">)),</span>
+<span class="p">)</span>
+<span class="n">front</span> <span class="o">=</span> <span class="p">{</span><span class="n">trial</span><span class="o">.</span><span class="n">number</span> <span class="k">for</span> <span class="n">trial</span> <span class="ow">in</span> <span class="n">study</span><span class="o">.</span><span class="n">best_trials</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">trial</span> <span class="ow">in</span> <span class="n">study</span><span class="o">.</span><span class="n">trials</span><span class="p">:</span>
+    <span class="n">decision</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">user_attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pareto_would_prune"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">decision</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">number</span><span class="p">,</span> <span class="n">decision</span><span class="p">,</span> <span class="n">trial</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">trial</span><span class="o">.</span><span class="n">number</span> <span class="ow">in</span> <span class="n">front</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Use a new study and <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">prune</span></code> to enable stopping. Qualifying trials end
+as Optuna <code class="docutils literal notranslate"><span class="pre">PRUNED</span></code> and use a slot in <code class="docutils literal notranslate"><span class="pre">trials</span></code>. Failed, OOM, and runtime-pruned
+attempts use the separate attempt ceiling, which defaults to twice the target.
+Set <code class="docutils literal notranslate"><span class="pre">max_attempts</span></code> in local tuning YAML or use <code class="docutils literal notranslate"><span class="pre">--max-attempts</span></code> for Slurm.
+The existing runtime proxy defaults
+to off with checkpoint pruning so the extra measurement time does not affect
+its decisions. Set <code class="docutils literal notranslate"><span class="pre">time_pruning:</span> <span class="pre">true</span></code> to explicitly combine both rules.</p>
+</section>
+</section>
+<section id="tuning-with-a-slurm-array">
+<h2>Tuning with a Slurm array<a class="headerlink" href="#tuning-with-a-slurm-array" title="Link to this heading">#</a></h2>
+<p>Use one array per study and a <code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> dedicated to this campaign. Submit
+from a workspace visible at the same path on the submit host and all workers.
+<a class="reference internal" href="../../getting-started.html#stage-dataset"><span class="std std-ref">Stage the dataset</span></a> at
+<code class="docutils literal notranslate"><span class="pre">datasets/&lt;name&gt;/data.hdf5</span></code> before submitting. All workers use the journal on
+that shared filesystem by default. To use an existing PostgreSQL service,
+follow the <a class="reference internal" href="#tuning-postgresql-service"><span class="std std-ref">PostgreSQL setup</span></a>.</p>
+<section id="submit-from-the-tuning-config">
+<h3>Submit from the tuning config<a class="headerlink" href="#submit-from-the-tuning-config" title="Link to this heading">#</a></h3>
+<p>Add a top-level <code class="docutils literal notranslate"><span class="pre">slurm</span></code> block to your tuning YAML. <code class="docutils literal notranslate"><span class="pre">workers</span></code> sets the number
+of array tasks for the selected study. The tuning config’s <code class="docutils literal notranslate"><span class="pre">trials</span></code> setting
+sets the study-wide target. Status reports <code class="docutils literal notranslate"><span class="pre">valid</span></code> completions, <code class="docutils literal notranslate"><span class="pre">pareto_pruned</span></code>
+trials, and their sum in <code class="docutils literal notranslate"><span class="pre">target_count</span></code>. Already running trials can finish
+after the target is reached.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">slurm</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">time</span><span class="p">:</span><span class="w"> </span><span class="s">"00:10:00"</span>
+<span class="w">  </span><span class="nt">cpus_per_task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">mem</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2G</span>
+<span class="w">  </span><span class="nt">workers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">max_parallel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">device</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cpu</span>
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>submit<span class="w"> </span>--config<span class="w"> </span>tuning.yaml<span class="w"> </span>--study<span class="w"> </span>MultiONet
+uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--config<span class="w"> </span>tuning.yaml<span class="w"> </span>--study<span class="w"> </span>MultiONet
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">submit</span></code> prepares <code class="docutils literal notranslate"><span class="pre">tuned/&lt;tuning_id&gt;/&lt;study_name&gt;.slurm.json</span></code>, submits the
+workers, and prints the Slurm job ID. The job name defaults to
+<code class="docutils literal notranslate"><span class="pre">codes-tune-&lt;study_name&gt;</span></code>. Set <code class="docutils literal notranslate"><span class="pre">slurm.job_name</span></code> to choose a custom name.
+Use the same resource and launcher
+settings described in <a class="reference internal" href="training.html#slurm-training-array"><span class="std std-ref">the training guide</span></a>.
+<code class="docutils literal notranslate"><span class="pre">--study</span></code> is required when the tuning config lists several surrogates. Use
+<code class="docutils literal notranslate"><span class="pre">--slurm</span> <span class="pre">status</span> <span class="pre">--config</span> <span class="pre">tuning.yaml</span> <span class="pre">--study</span> <span class="pre">MultiONet</span></code> to read the trial counts.
+Slurm logs default to <code class="docutils literal notranslate"><span class="pre">slurm-logs/</span></code> next to the manifest.</p>
+</section>
+<section id="prepare-and-submit-an-array-manually">
+<h3>Prepare and submit an array manually<a class="headerlink" href="#prepare-and-submit-an-array-manually" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>prepare<span class="w"> </span>--config<span class="w"> </span>tuning.yaml<span class="w"> </span>--study<span class="w"> </span>MultiONet<span class="w"> </span>--manifest<span class="w"> </span>tuning.json
+mkdir<span class="w"> </span>-p<span class="w"> </span>logs
+</pre></div>
+</div>
+<p>Select a model with <code class="docutils literal notranslate"><span class="pre">--study</span></code> when the config lists several surrogates. Prepare
+from one process per study. Reuse the original manifest to resume the study.
+The <code class="docutils literal notranslate"><span class="pre">--max-attempts</span></code> option sets the maximum number of trial attempts that can
+train and defaults to twice the target.</p>
+<p>Using the launcher from <a class="reference internal" href="training.html#slurm-training-array"><span class="std std-ref">the training guide</span></a>,
+this example starts four workers with one GPU and four CPU threads each. Set
+the scheduler options for your cluster.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sbatch<span class="w"> </span>--chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-3<span class="w"> </span>--ntasks<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--cpus-per-task<span class="o">=</span><span class="m">4</span><span class="w"> </span>--time<span class="o">=</span><span class="m">02</span>:00:00<span class="w"> </span>--output<span class="o">=</span><span class="s1">'logs/tune-%A_%a.log'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>array-worker.sbatch<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>worker<span class="w"> </span>--manifest<span class="w"> </span>tuning.json<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--device<span class="w"> </span>cuda:0<span class="w"> </span>--cpu-threads<span class="w"> </span><span class="m">4</span>
+</pre></div>
+</div>
+<p>Workers sample and train independently against the shared study. Only completed
+trials with finite objectives and no recorded exception count toward the target.
+Trials already training can finish after the target is reached. The attempt cap
+also counts failed or pruned work. Journal storage has no Optuna heartbeat, so
+trials from workers killed abruptly can remain <code class="docutils literal notranslate"><span class="pre">RUNNING</span></code> and still use an attempt.
+If <code class="docutils literal notranslate"><span class="pre">status</span></code> reports <code class="docutils literal notranslate"><span class="pre">budget_exhausted</span></code>, the study cannot start more trials even
+if a trial is still marked <code class="docutils literal notranslate"><span class="pre">RUNNING</span></code>.
+PostgreSQL heartbeats let a later worker mark interrupted trials failed once
+their heartbeat expires. <a class="reference external" href="https://optuna.readthedocs.io/en/stable/reference/generated/optuna.storages.RDBStorage.html">Optuna RDBStorage</a></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--manifest<span class="w"> </span>tuning.json
+</pre></div>
+</div>
+<p>Check <code class="docutils literal notranslate"><span class="pre">valid</span></code> against <code class="docutils literal notranslate"><span class="pre">target</span></code> after the array finishes. Use the original
+manifest for another array when the study still has budget. Keep the GPU model,
+software, and inference workload consistent for every worker in a timed study.
+Pass the <code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> as the study prefix when generating Pareto plots.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>codes.tune.evaluate_tuning<span class="w"> </span>--study_name<span class="w"> </span>my_tuning_id<span class="w"> </span>--chosen_indices<span class="w"> </span><span class="s1">''</span>
+</pre></div>
+</div>
+<p>For a PostgreSQL study configured through <code class="docutils literal notranslate"><span class="pre">.env</span></code>, use this command.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>codes.tune.evaluate_tuning<span class="w"> </span>--study_name<span class="w"> </span>my_tuning_id<span class="w"> </span>--chosen_indices<span class="w"> </span><span class="s1">''</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="capturing-the-best-hyperparameters">
 <h2>Capturing the best hyperparameters<a class="headerlink" href="#capturing-the-best-hyperparameters" title="Link to this heading">#</a></h2>
 <p>CODES does not auto-promote trial settings. Use Optuna’s tooling to inspect studies:</p>
 <ul>
-<li><p>Python REPL / script:</p>
+<li><p>Python REPL or script, using the journal from the smoke example:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages.journal</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalFileBackend</span>
 
-<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span>
-    <span class="n">study_name</span><span class="o">=</span><span class="s2">"primordial_MultiONet"</span><span class="p">,</span>
-    <span class="n">storage</span><span class="o">=</span><span class="s2">"postgresql+psycopg2://optuna_user@localhost:5432/primordial"</span><span class="p">,</span>
-    <span class="n">direction</span><span class="o">=</span><span class="s2">"minimize"</span><span class="p">,</span>
-    <span class="n">load_if_exists</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="n">storage</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">storages</span><span class="o">.</span><span class="n">JournalStorage</span><span class="p">(</span>
+    <span class="n">JournalFileBackend</span><span class="p">(</span><span class="s2">"tuned/codes_smoke_tuning/optuna.journal"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">load_study</span><span class="p">(</span>
+    <span class="n">study_name</span><span class="o">=</span><span class="s2">"codes_smoke_tuning_fullyconnected"</span><span class="p">,</span>
+    <span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">best_trial</span><span class="o">.</span><span class="n">params</span><span class="p">)</span>
 </pre></div>
@@ -523,24 +723,80 @@
 </ul>
 <p>Dual-objective runs produce Pareto fronts like the ones shown in the paper excerpt. You can manually pick a “knee point” trade-off (accuracy vs. latency) or script your own selection rule. Whatever you choose, feed the accepted settings back into <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> under <code class="docutils literal notranslate"><span class="pre">surrogate_configs</span></code> or store dataset-specific defaults in <code class="docutils literal notranslate"><span class="pre">datasets/&lt;name&gt;/surrogates_config.py</span></code> (dataclasses). Those defaults load automatically when <code class="docutils literal notranslate"><span class="pre">dataset.use_optimal_params</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code>; setting <code class="docutils literal notranslate"><span class="pre">use_optimal_params:</span> <span class="pre">false</span></code> switches back to plain config-defined hyperparameters.</p>
 </section>
-<section id="advanced-options">
-<h2>Advanced options<a class="headerlink" href="#advanced-options" title="Link to this heading">#</a></h2>
-<section id="postgres-storage">
-<h3>Postgres storage<a class="headerlink" href="#postgres-storage" title="Link to this heading">#</a></h3>
-<p>For large-scale or multi-GPU sweeps, switch the storage block to Postgres:</p>
+<section id="storage-options">
+<span id="tuning-storage-options"></span><h2>Storage options<a class="headerlink" href="#storage-options" title="Link to this heading">#</a></h2>
+<section id="journal-default">
+<h3>Journal (default)<a class="headerlink" href="#journal-default" title="Link to this heading">#</a></h3>
+<p>Journal storage uses a file under the tuning run directory. Set <code class="docutils literal notranslate"><span class="pre">storage.path</span></code>
+to put it elsewhere. For Slurm, every worker must be able to access and write
+the same file and its parent directory at the same path. Optuna’s journal file
+backend supports NFS. <a class="reference external" href="https://optuna.readthedocs.io/en/v4.8.0/tutorial/20_recipes/011_journal_storage.html">Optuna Journal Storage</a></p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">storage</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">backend</span><span class="p">:</span><span class="w"> </span><span class="s">"postgres"</span>
-
-<span class="nt">postgres_config</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">"local"</span><span class="w">         </span><span class="c1"># or "remote"</span>
-<span class="w">  </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="s">"localhost"</span>
-<span class="w">  </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5432</span>
-<span class="w">  </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="s">"optuna_user"</span>
-<span class="w">  </span><span class="nt">database_folder</span><span class="p">:</span><span class="w"> </span><span class="s">"/path/to/postgres/"</span>
+<span class="w">  </span><span class="nt">backend</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">journal</span>
+<span class="w">  </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tuned/my_campaign/optuna.journal</span>
 </pre></div>
 </div>
-<p>If the <code class="docutils literal notranslate"><span class="pre">storage</span></code> section is omitted entirely, CODES assumes <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">&quot;postgres&quot;</span></code> to remain backward compatible. Postgres handles concurrent writers gracefully, so <code class="docutils literal notranslate"><span class="pre">devices</span></code> can list many GPUs without hitting <code class="docutils literal notranslate"><span class="pre">database</span> <span class="pre">is</span> <span class="pre">locked</span></code> errors.</p>
 </section>
+<section id="existing-postgresql-service">
+<span id="tuning-postgresql-service"></span><h3>Existing PostgreSQL service<a class="headerlink" href="#existing-postgresql-service" title="Link to this heading">#</a></h3>
+<p>Ask your cluster administrator for a database, login role, hostname, port,
+and TLS settings. Both the submission host and compute nodes must be able to
+connect. The database must already exist, and the role needs permission to
+create and update Optuna’s tables in the target schema. Copy the smoke config
+with <code class="docutils literal notranslate"><span class="pre">cp</span> <span class="pre">configs/tuning/config_smoke.yaml</span> <span class="pre">tune-postgres.yaml</span></code>, add your site’s
+scheduler settings under <code class="docutils literal notranslate"><span class="pre">slurm</span></code>, and set the new tuning ID and storage backend.
+Stage the dataset first if you have not already done so.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">tuning_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">codes_smoke_tuning_postgres</span>
+<span class="nt">storage</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">backend</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
+</pre></div>
+</div>
+<p>In the CODES repository root, create <code class="docutils literal notranslate"><span class="pre">.env</span></code> alongside <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> by
+copying <code class="docutils literal notranslate"><span class="pre">.env.example</span></code> if you do not already have a file. Git ignores <code class="docutils literal notranslate"><span class="pre">.env</span></code>.
+Restrict the file to your account, then edit it to use the host, port, database,
+role, password, and TLS settings from your site.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>.env
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>CODES_OPTUNA_STORAGE_URL=postgresql+psycopg2://DB_USER@DB_HOST:5432/DB_NAME
+PGPASSWORD='DB_PASSWORD'
+# PGSSLMODE=verify-full
+# PGSSLROOTCERT=/absolute/path/to/ca.pem
+</pre></div>
+</div>
+<p>Slurm workers inherit <code class="docutils literal notranslate"><span class="pre">PGPASSWORD</span></code> in their job environment. To keep the
+password out of that environment, remove <code class="docutils literal notranslate"><span class="pre">PGPASSWORD</span></code> and set
+<code class="docutils literal notranslate"><span class="pre">PGPASSFILE=&quot;${HOME}/.pgpass-codes&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">.env</span></code>. Add a line in the form
+<code class="docutils literal notranslate"><span class="pre">DB_HOST:5432:DB_NAME:DB_USER:DB_PASSWORD</span></code> to the passfile, using your connection
+values. Set its permissions to <code class="docutils literal notranslate"><span class="pre">0600</span></code> and put it on a path the workers can read.
+<a class="reference external" href="https://www.postgresql.org/docs/current/libpq-pgpass.html">PostgreSQL password files</a></p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">--env-file</span> <span class="pre">.env</span></code> for the connection check, submission, and status. If you
+previously exported any of these variables, unset them before using <code class="docutils literal notranslate"><span class="pre">.env</span></code> so
+the shell values do not override the file.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
+<span class="s">import os</span>
+<span class="s">from sqlalchemy import create_engine, text</span>
+
+<span class="s">engine = create_engine(os.environ["CODES_OPTUNA_STORAGE_URL"])</span>
+<span class="s">with engine.connect() as connection:</span>
+<span class="s">    print(connection.execute(text("SELECT 1")).scalar_one())</span>
+<span class="s">PY</span>
+uv<span class="w"> </span>run<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>submit<span class="w"> </span>--config<span class="w"> </span>tune-postgres.yaml
+uv<span class="w"> </span>run<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--config<span class="w"> </span>tune-postgres.yaml
+</pre></div>
+</div>
+<p>CODES passes the submission environment to Slurm’s workers. If your site
+launcher filters it, preserve the connection variables and access to any
+passfile or TLS files you configured. If you use the pip workflow, export the
+same variables in your activated environment before invoking the Python commands.</p>
+<p>Existing local configs that specify <code class="docutils literal notranslate"><span class="pre">postgres_config</span></code> without a backend continue
+to use PostgreSQL. Explicit <code class="docutils literal notranslate"><span class="pre">storage.backend:</span> <span class="pre">sqlite</span></code> with <code class="docutils literal notranslate"><span class="pre">storage.path</span></code> is
+available for local runs. Use one worker with SQLite to avoid writer contention.</p>
+</section>
+</section>
+<section id="advanced-options">
+<h2>Advanced options<a class="headerlink" href="#advanced-options" title="Link to this heading">#</a></h2>
 <section id="fine-tuning-stage">
 <h3>Fine-tuning stage<a class="headerlink" href="#fine-tuning-stage" title="Link to this heading">#</a></h3>
 <p>Setting <code class="docutils literal notranslate"><span class="pre">fine:</span> <span class="pre">true</span></code> tells CODES to derive a narrow search space around the best-known configuration for each surrogate (taken from previous runs or dataset defaults):</p>
@@ -561,12 +817,12 @@
 </section>
 <section id="time-based-pruning">
 <h3>Time-based pruning<a class="headerlink" href="#time-based-pruning" title="Link to this heading">#</a></h3>
-<p>To avoid exceptionally slow trials hogging resources, CODES automatically sets a runtime threshold after the initial warm-up period. Once enough successful trials complete, it computes <code class="docutils literal notranslate"><span class="pre">mean</span> <span class="pre">+</span> <span class="pre">std</span></code> of their durations and prunes future trials whose wall-clock time exceeds that threshold. In multi-objective mode, this applies to both accuracy/time objectives—the accuracy value is capped while the runtime objective records the observed duration.</p>
+<p>In multi-objective studies, the runtime proxy can stop expensive trials based on projected training time. After a warm-up, CODES uses <code class="docutils literal notranslate"><span class="pre">mean</span> <span class="pre">+</span> <span class="pre">std</span></code> of the observed trial durations as the threshold. Stopped trials are recorded as <code class="docutils literal notranslate"><span class="pre">PRUNED</span></code>. Completed trials use measured endpoint inference latency as their second objective.</p>
 <p>Disable this behaviour by adding:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">time_pruning</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </pre></div>
 </div>
-<p>to your tuning config. When disabled, all trials run to completion unless Optuna’s other pruners intervene.</p>
+<p>to your tuning config.</p>
 <p>Remember that tuning explores unconstrained space—double-check the resulting configs before launching expensive training sweeps.</p>
 </section>
 </section>
@@ -619,15 +875,30 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrochemistry-campaign">0.3.0 astrochemistry campaign</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#workspace-layout">Workspace layout</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#config-anatomy">Config anatomy</a><ul class="visible nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#key-sections">Key sections</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-run-tuning-py-does">What <code class="docutils literal notranslate"><span class="pre">run_tuning.py</span></code> does</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-run-tuning-py-does">What <code class="docutils literal notranslate"><span class="pre">run_tuning.py</span></code> does</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sampler-selection">Sampler selection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inference-timing-and-existing-studies">Inference timing and existing studies</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checkpoint-pareto-pruning">Checkpoint Pareto pruning</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tuning-with-a-slurm-array">Tuning with a Slurm array</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#submit-from-the-tuning-config">Submit from the tuning config</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prepare-and-submit-an-array-manually">Prepare and submit an array manually</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capturing-the-best-hyperparameters">Capturing the best hyperparameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#storage-options">Storage options</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#journal-default">Journal (default)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#existing-postgresql-service">Existing PostgreSQL service</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#advanced-options">Advanced options</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#postgres-storage">Postgres storage</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fine-tuning-stage">Fine-tuning stage</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#conditional-parameter-sampling">Conditional parameter sampling</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-based-pruning">Time-based pruning</a></li>

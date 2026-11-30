@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Configuration Reference &#8212; CODES 0.3.0.dev0 documentation</title>
+    <title>Configuration Reference &#8212; CODES 0.3.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=55c93ed0"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0.dev0 documentation - Home"/>
-    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0.dev0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -384,6 +384,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#modality-blocks-optional">Modality blocks (optional)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluation-switches">Evaluation switches</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#iterative-block-optional">Iterative block (optional)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inference-timing-optional">Inference timing (optional)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finetune-block-optional">Finetune block (optional)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#metric-options">Metric options</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#full-example-config-defaults">Full example config (defaults)</a></li>
@@ -599,6 +600,10 @@
 </section>
 <section id="evaluation-switches">
 <h2>Evaluation switches<a class="headerlink" href="#evaluation-switches" title="Link to this heading">#</a></h2>
+<p>Inference timing uses one unmeasured warm-up pass and five measured passes. CUDA and
+MPS work is synchronized around each measured forward call. Data-loader iteration
+is excluded from the timed intervals. Evaluation results record the timing method,
+repetition count, device, batch size, and number of predicted states.</p>
 <p>All switches default to <code class="docutils literal notranslate"><span class="pre">false</span></code> if omitted.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -670,6 +675,37 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iterative.example</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;median_error&quot;</span></code></p></td>
 <td><p>Plotted sample: <code class="docutils literal notranslate"><span class="pre">&quot;median_error&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dynamic&quot;</span></code> or an index.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="inference-timing-optional">
+<h2>Inference timing (optional)<a class="headerlink" href="#inference-timing-optional" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">run_eval.py</span></code> uses these settings when <code class="docutils literal notranslate"><span class="pre">timing:</span> <span class="pre">true</span></code>. <code class="docutils literal notranslate"><span class="pre">run_tuning.py</span></code> uses the endpoint workload for the second objective when <code class="docutils literal notranslate"><span class="pre">multi_objective:</span> <span class="pre">true</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inference_timing.batch_sizes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">8,</span> <span class="pre">32,</span> <span class="pre">128,</span> <span class="pre">512,</span> <span class="pre">2048,</span> <span class="pre">8192]</span></code></p></td>
+<td><p>Evaluation. Number of independent cells per request.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inference_timing.host_to_host</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td><p>Evaluation. Measure the blocking physical-unit call from CPU inputs to CPU outputs for each workload.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inference_timing.batch_size</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">512</span></code></p></td>
+<td><p>Multi-objective tuning. Reference number of cells per endpoint request.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inference_timing.rollout_step</span></code></p></td>
+<td><p>None</p></td>
+<td><p>Maximum autoregressive substep in dataset time units. Evaluation also accepts a mapping from surrogate names to durations. Without a step size CODES queries the surrogate directly.</p></td>
 </tr>
 </tbody>
 </table>
@@ -904,6 +940,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#modality-blocks-optional">Modality blocks (optional)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluation-switches">Evaluation switches</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#iterative-block-optional">Iterative block (optional)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inference-timing-optional">Inference timing (optional)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finetune-block-optional">Finetune block (optional)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#metric-options">Metric options</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#full-example-config-defaults">Full example config (defaults)</a></li>

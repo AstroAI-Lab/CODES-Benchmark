@@ -28,10 +28,34 @@ codes.tune.optuna\_fcts module
    :show-inheritance:
    :undoc-members:
 
+codes.tune.pareto\_pruning module
+---------------------------------
+
+.. automodule:: codes.tune.pareto_pruning
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 codes.tune.postgres\_fcts module
 --------------------------------
 
 .. automodule:: codes.tune.postgres_fcts
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+codes.tune.slurm module
+-----------------------
+
+.. automodule:: codes.tune.slurm
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+codes.tune.storage module
+-------------------------
+
+.. automodule:: codes.tune.storage
    :members:
    :show-inheritance:
    :undoc-members:
