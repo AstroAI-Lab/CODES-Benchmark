@@ -269,8 +269,9 @@ sbatch --chdir="$PWD" --array=0-3 --ntasks=1 --gres=gpu:1 \
     --device cuda:0 --cpu-threads 4
 ```
 
-Workers sample and train independently against the shared study. Only completed
-trials with finite objectives and no recorded exception count toward the target.
+Workers sample and train independently against the shared study. Valid completed
+trials and trials stopped by Pareto pruning count toward the target. A completed
+trial is valid when its objectives are finite and it has no recorded exception.
 Trials already training can finish after the target is reached. The attempt cap
 also counts failed or pruned work. Journal storage has no Optuna heartbeat, so
 trials from workers killed abruptly can remain `RUNNING` and still use an attempt.
@@ -283,7 +284,7 @@ their heartbeat expires. [Optuna RDBStorage](https://optuna.readthedocs.io/en/st
 uv run run_tuning.py --slurm status --manifest tuning.json
 ```
 
-Check `valid` against `target` after the array finishes. Use the original
+Check `target_count` against `target` after the array finishes. Use the original
 manifest for another array when the study still has budget. Keep the GPU model,
 software, and inference workload consistent for every worker in a timed study.
 Pass the `tuning_id` as the study prefix when generating Pareto plots.
