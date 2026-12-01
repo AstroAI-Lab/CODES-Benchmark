@@ -20,7 +20,7 @@ authors:
   - family-names: Möschter
     given-names: Gianluca
 version: 0.3.0
-date-released: "2026-11-27"
+date-released: "2026-11-30"
 license: GPL-3.0
 repository-code: "https://github.com/AstroAI-Lab/CODES-Benchmark"
 url: "https://astroai-lab.de/CODES-Benchmark/"

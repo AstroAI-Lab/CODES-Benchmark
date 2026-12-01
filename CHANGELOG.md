@@ -8,7 +8,7 @@ affecting results".
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-11-27
+## [0.3.0] - 2026-11-30
 
 ### Added
 
