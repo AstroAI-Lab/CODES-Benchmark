@@ -313,7 +313,11 @@ def prepare(
     if isinstance(target, bool) or not isinstance(target, int) or target < 1:
         raise ValueError("Study trial target must be a positive integer")
     if max_attempts is None:
-        max_attempts = 2 * target
+        max_attempts = (
+            existing_manifest.get("max_attempts")
+            if existing_manifest is not None
+            else 2 * target
+        )
     if (
         isinstance(max_attempts, bool)
         or not isinstance(max_attempts, int)
@@ -402,12 +406,17 @@ def _counts(study: optuna.Study) -> dict[str, int]:
     counts = {state.name.lower(): 0 for state in TrialState}
     counts["valid"] = 0
     counts["pareto_pruned"] = 0
+    counts["failures"] = 0
     for trial in trials:
         counts[trial.state.name.lower()] += 1
         if is_valid_complete(trial):
             counts["valid"] += 1
-        if is_pareto_pruned(trial):
+        elif is_pareto_pruned(trial):
             counts["pareto_pruned"] += 1
+        elif trial.state in {TrialState.COMPLETE, TrialState.FAIL} or (
+            trial.state == TrialState.PRUNED and "exception" in trial.user_attrs
+        ):
+            counts["failures"] += 1
     counts["target_count"] = counts["valid"] + counts["pareto_pruned"]
     return counts
 
@@ -420,25 +429,31 @@ def status(path: Path) -> dict[str, int]:
         manifest["config"]["seed"],
     )
     _check_study(study, manifest, check_timing=False)
+    optuna.storages.fail_stale_trials(study)
     counts = _counts(study)
-    print(
-        json.dumps(
-            {
-                "study": study.study_name,
-                "target": manifest["config"]["n_trials"],
-                "max_attempts": manifest["max_attempts"],
-                "budget_exhausted": len(study.get_trials(deepcopy=False))
-                >= manifest["max_attempts"]
-                and counts["target_count"] < manifest["config"]["n_trials"],
-                **counts,
-            },
-            sort_keys=True,
-        )
+    target = manifest["config"]["n_trials"]
+    max_attempts = manifest["max_attempts"]
+    attempts = sum(
+        counts[state.name.lower()]
+        for state in TrialState
+        if state != TrialState.WAITING
     )
+    deficit = max(0, target - counts["target_count"])
+    remaining = max(0, max_attempts - attempts)
+    counts.update(
+        target=target,
+        max_attempts=max_attempts,
+        attempts=attempts,
+        target_deficit=deficit,
+        remaining_attempts=remaining,
+        next_array_size=min(deficit, remaining),
+        budget_exhausted=remaining == 0 and deficit > 0,
+    )
+    print(json.dumps({"study": study.study_name, **counts}, sort_keys=True))
     return counts
 
 
-def worker(path: Path, device: str, cpu_threads: int) -> None:
+def worker(path: Path, device: str, cpu_threads: int, mode: str = "trial") -> None:
     manifest = _read_manifest(path)
     try:
         index = int(os.environ["SLURM_ARRAY_TASK_ID"])
@@ -447,6 +462,8 @@ def worker(path: Path, device: str, cpu_threads: int) -> None:
     except (KeyError, ValueError):
         raise ValueError("SLURM_ARRAY_TASK_ID must be a non-negative integer") from None
     config = manifest["config"]
+    if mode not in {"trial", "pool"}:
+        raise ValueError("Slurm worker mode must be 'trial' or 'pool'")
     data_path = Path("datasets") / config["dataset"]["name"].lower() / "data.hdf5"
     if not data_path.is_file():
         raise FileNotFoundError(
@@ -488,10 +505,11 @@ def worker(path: Path, device: str, cpu_threads: int) -> None:
     while True:
         optuna.storages.fail_stale_trials(study)
         trials = study.get_trials(deepcopy=False)
-        if _counts(study)["target_count"] >= target or any(
-            t.number >= max_attempts - 1 for t in trials
-        ):
+        started = sum(trial.state != TrialState.WAITING for trial in trials)
+        if _counts(study)["target_count"] >= target or started >= max_attempts:
             break
         study.optimize(run_one, n_trials=1, callbacks=[record_finished])
+        if mode == "trial":
+            break
     print(f"Worker {index} finished study {study.study_name!r}")
     status(path)

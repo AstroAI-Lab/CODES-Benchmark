@@ -8,6 +8,12 @@ affecting results".
 
 ## [Unreleased]
 
+### Changed
+
+- Slurm tuning defaults to one Optuna trial per array task. Submissions size the
+  array to the study shortfall and remaining attempt budget, with optional
+  `slurm.array_size` caps. Pool mode remains available as an opt-in.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
