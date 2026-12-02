@@ -362,7 +362,9 @@ def parse_arguments():
         default="configs/tuning/config_smoke.yaml",
         help="Path to tuning config YAML.",
     )
-    parser.add_argument("--slurm", choices=("prepare", "worker", "status", "submit"))
+    parser.add_argument(
+        "--slurm", choices=("prepare", "worker", "status", "submit", "extend")
+    )
     parser.add_argument("--slurm-mode", choices=("trial", "pool"))
     parser.add_argument("--manifest", type=Path, help="Frozen Slurm study manifest")
     parser.add_argument(
@@ -371,9 +373,19 @@ def parse_arguments():
     parser.add_argument(
         "--max-attempts", type=int, help="Maximum training attempts for the study"
     )
+    parser.add_argument(
+        "--target",
+        type=int,
+        help="New counted-trial target (valid plus Pareto-pruned) for --slurm extend",
+    )
     parser.add_argument("--device", default="cpu", help="Device visible to this worker")
     parser.add_argument("--cpu-threads", type=int, default=1)
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.slurm == "extend" and args.target is None:
+        parser.error("--slurm extend requires --target")
+    if args.target is not None and args.slurm != "extend":
+        parser.error("--target requires --slurm extend")
+    return args
 
 
 def main():
@@ -461,7 +473,7 @@ def main():
             if job_id is not None:
                 print(f"Submitted Slurm job {job_id} for manifest {manifest}")
             return
-        if args.manifest is None and args.slurm == "status":
+        if args.manifest is None and args.slurm in {"status", "extend"}:
             config = apply_tuning_defaults(load_yaml_config(args.config))
             _, study_name = slurm._study_config(config, args.study)
             args.manifest = (
@@ -476,6 +488,8 @@ def main():
                 args.study,
                 args.max_attempts,
             )
+        elif args.slurm == "extend":
+            slurm.extend(args.manifest, args.target, args.max_attempts)
         elif args.slurm == "worker":
             slurm.worker(
                 args.manifest, args.device, args.cpu_threads, args.slurm_mode or "trial"

@@ -8,6 +8,11 @@ affecting results".
 
 ## [Unreleased]
 
+### Added
+
+- `run_tuning.py --slurm extend` raises an existing study's trial target or
+  attempt ceiling while preserving Optuna history and the original manifest.
+
 ### Changed
 
 - Slurm tuning defaults to one Optuna trial per array task. Submissions size the

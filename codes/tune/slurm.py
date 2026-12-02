@@ -43,6 +43,7 @@ from codes.tune.tune_utils import (
 
 MANIFEST_VERSION = 1
 STUDY_FINGERPRINT = "codes_slurm_fingerprint"
+EFFECTIVE_BUDGET = "codes_slurm_effective_budget"
 
 
 def _fingerprint(value: dict[str, Any]) -> str:
@@ -383,10 +384,12 @@ def prepare(
                 "Legacy study uses its historical sampler; use a new study name"
             )
         study.set_user_attr(SAMPLER_ATTR, selected_sampler)
+    effective_target, effective_cap = _effective_budget(study, manifest)
     _write_workspace(workspace_path, public_config)
     _write_manifest(path, manifest)
     print(
-        f"Prepared study {name!r} with target {target} and maximum {max_attempts} attempts"
+        f"Prepared study {name!r} with target {effective_target} "
+        f"and maximum {effective_cap} attempts"
     )
 
 
@@ -418,6 +421,7 @@ def _counts(study: optuna.Study) -> dict[str, int]:
         ):
             counts["failures"] += 1
     counts["target_count"] = counts["valid"] + counts["pareto_pruned"]
+    counts["attempts"] = len(trials) - counts["waiting"]
     return counts
 
 
@@ -431,19 +435,12 @@ def status(path: Path) -> dict[str, int]:
     _check_study(study, manifest, check_timing=False)
     optuna.storages.fail_stale_trials(study)
     counts = _counts(study)
-    target = manifest["config"]["n_trials"]
-    max_attempts = manifest["max_attempts"]
-    attempts = sum(
-        counts[state.name.lower()]
-        for state in TrialState
-        if state != TrialState.WAITING
-    )
+    target, max_attempts = _effective_budget(study, manifest)
     deficit = max(0, target - counts["target_count"])
-    remaining = max(0, max_attempts - attempts)
+    remaining = max(0, max_attempts - counts["attempts"])
     counts.update(
         target=target,
         max_attempts=max_attempts,
-        attempts=attempts,
         target_deficit=deficit,
         remaining_attempts=remaining,
         next_array_size=min(deficit, remaining),
@@ -451,6 +448,83 @@ def status(path: Path) -> dict[str, int]:
     )
     print(json.dumps({"study": study.study_name, **counts}, sort_keys=True))
     return counts
+
+
+def _effective_budget(study: optuna.Study, manifest: dict[str, Any]) -> tuple[int, int]:
+    value = study.user_attrs.get(EFFECTIVE_BUDGET)
+    if value is None:
+        return manifest["config"]["n_trials"], manifest["max_attempts"]
+    if (
+        not isinstance(value, dict)
+        or type(value.get("target")) is not int
+        or type(value.get("max_attempts")) is not int
+        or value["target"] < 1
+        or value["max_attempts"] < value["target"]
+    ):
+        raise ValueError("Study has an invalid effective Slurm budget")
+    if (
+        value["target"] < manifest["config"]["n_trials"]
+        or value["max_attempts"] < manifest["max_attempts"]
+    ):
+        raise ValueError(
+            "Effective Slurm budget is below the immutable manifest budget"
+        )
+    return value["target"], value["max_attempts"]
+
+
+def extend(path: Path, target: int, max_attempts: int | None = None) -> None:
+    """Increase a study budget without changing its frozen manifest."""
+    if type(target) is not int or target < 1:
+        raise ValueError("--target must be a positive integer")
+    from codes.slurm import ensure_no_active_submission, submission_lock
+
+    manifest = _read_manifest(path)
+    suffix = "_" + manifest["config"]["surrogate"]["name"].lower()
+    study_name = manifest.get("study_name")
+    if (
+        not isinstance(study_name, str)
+        or Path(study_name).name != study_name
+        or not study_name.endswith(suffix)
+    ):
+        raise ValueError("Manifest study name does not match its surrogate")
+    tuning_id = study_name[: -len(suffix)]
+    if tuning_id in {"", ".", ".."}:
+        raise ValueError("Manifest study name has an invalid tuning id")
+    canonical_key = Path("tuned") / tuning_id / f"{study_name}.slurm.json"
+    with submission_lock(canonical_key):
+        ensure_no_active_submission(canonical_key, path)
+        storage = _storage(manifest.get("storage"), create=False)
+        study = _load_study(manifest, storage, manifest["config"]["seed"])
+        _check_study(study, manifest, check_timing=False)
+        previous_target, previous_cap = _effective_budget(study, manifest)
+        if target < previous_target:
+            raise ValueError(
+                f"--target cannot shrink the effective target ({previous_target})"
+            )
+        new_cap = (
+            previous_cap + target - previous_target
+            if max_attempts is None
+            else max_attempts
+        )
+        if type(new_cap) is not int or new_cap < target or new_cap < previous_cap:
+            raise ValueError(
+                "--max-attempts must cover the target and cannot be lower than the prior cap"
+            )
+        if (target, new_cap) != (previous_target, previous_cap):
+            counts = _counts(study)
+            deficit = max(0, target - counts["target_count"])
+            required_cap = counts["attempts"] + deficit
+            if new_cap < required_cap:
+                raise ValueError(
+                    f"Attempt ceiling {new_cap} cannot cover the remaining target. "
+                    f"Use --max-attempts {required_cap} or higher."
+                )
+            study.set_user_attr(
+                EFFECTIVE_BUDGET, {"target": target, "max_attempts": new_cap}
+            )
+        print(
+            f"Effective budget for {study.study_name!r}: target {target}, maximum {new_cap} attempts"
+        )
 
 
 def worker(path: Path, device: str, cpu_threads: int, mode: str = "trial") -> None:
@@ -486,8 +560,8 @@ def worker(path: Path, device: str, cpu_threads: int, mode: str = "trial") -> No
     devices: queue.Queue = queue.Queue()
     devices.put((device, 0))
     objective = create_objective(config, manifest["study_name"], devices)
-    target, max_attempts = config["n_trials"], manifest["max_attempts"]
-    warmup_target = max(10, int(target * 0.10))
+    target, max_attempts = _effective_budget(study, manifest)
+    warmup_target = max(10, int(config["n_trials"] * 0.10))
 
     def run_one(trial: optuna.Trial) -> float | tuple[float, float]:
         if trial.number >= max_attempts or _counts(study)["target_count"] >= target:
@@ -504,9 +578,8 @@ def worker(path: Path, device: str, cpu_threads: int, mode: str = "trial") -> No
 
     while True:
         optuna.storages.fail_stale_trials(study)
-        trials = study.get_trials(deepcopy=False)
-        started = sum(trial.state != TrialState.WAITING for trial in trials)
-        if _counts(study)["target_count"] >= target or started >= max_attempts:
+        counts = _counts(study)
+        if counts["target_count"] >= target or counts["attempts"] >= max_attempts:
             break
         study.optimize(run_one, n_trials=1, callbacks=[record_finished])
         if mode == "trial":

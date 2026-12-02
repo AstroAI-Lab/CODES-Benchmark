@@ -310,6 +310,31 @@ For a PostgreSQL study configured through `.env`, use this command.
 uv run --env-file .env python -m codes.tune.evaluate_tuning --study_name my_tuning_id --chosen_indices ''
 ```
 
+### Extend a study's trial budget
+
+After the previous array drains, set a higher total target with `--slurm extend`.
+The following commands continue a study from 180 to 240 counted trials.
+
+```bash
+uv run run_tuning.py --slurm extend --config tuning.yaml --study MultiONet --target 240
+uv run run_tuning.py --slurm submit --config tuning.yaml --study MultiONet
+```
+
+The effective budget is stored on the same Optuna study. Keep using the original
+YAML and manifest. Existing trials, checkpoints, and scientific settings carry
+over. `extend` updates the budget, and `submit` starts the additional trials.
+Use the same storage environment as the original run, including `--env-file .env`
+when using the PostgreSQL setup above.
+
+The default attempt ceiling increases by the same amount as the target. Use
+`--max-attempts` on `extend` to specify a higher total attempt ceiling if
+the default cannot cover the remaining trials after failed attempts. You can
+also raise the ceiling alone by passing the current `--target`. For a study
+prepared manually, pass `--manifest tuning.json` to `extend` and check its new
+`next_array_size` before submitting with `sbatch`. Check that all tasks have
+exited before extending, including arrays submitted manually or with an older
+CODES version.
+
 ## Capturing the best hyperparameters
 
 CODES does not auto-promote trial settings. Use Optuna’s tooling to inspect studies:
