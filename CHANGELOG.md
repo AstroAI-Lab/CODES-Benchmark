@@ -8,6 +8,8 @@ affecting results".
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-22
+
 ### Added
 
 - `run_tuning.py --slurm extend` raises an existing study's trial target or
@@ -203,7 +205,8 @@ optimizer and seeding fixes below; the conclusions of the paper are unchanged.
 
 The version used for the A&A paper.
 
-[Unreleased]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AstroAI-Lab/CODES-Benchmark/releases/tag/v0.1.0
