@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Getting Started &#8212; CODES 0.3.0 documentation</title>
+    <title>Getting Started &#8212; CODES 0.3.1 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="_static/documentation_options.js?v=83a61292"></script>
+    <script src="_static/documentation_options.js?v=385a908f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
-    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="_static/logo.png" class="logo__image only-light" alt="CODES 0.3.1 documentation - Home"/>
+    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.1 documentation - Home"/>
   
   
 </a></div>
@@ -435,12 +435,12 @@ cp<span class="w"> </span>configs/tuning/config_smoke.yaml<span class="w"> </spa
 uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>submit<span class="w"> </span>--config<span class="w"> </span>tune-smoke.yaml
 </pre></div>
 </div>
-<p>Each command prints its Slurm job ID and manifest path. The training array has two assignments and the tuning array starts two workers that share one Optuna journal. Check Slurm with <code class="docutils literal notranslate"><span class="pre">squeue</span> <span class="pre">-j</span> <span class="pre">JOB_ID</span></code> while an array runs and inspect <code class="docutils literal notranslate"><span class="pre">slurm-logs/</span></code> beside the manifest for worker output. After the jobs end, check the application results.</p>
+<p>Each command prints its Slurm job ID and manifest path. The training array has two assignments. The tuning array has four tasks with at most two active at a time, and each task runs one trial against the shared Optuna journal. Check Slurm with <code class="docutils literal notranslate"><span class="pre">squeue</span> <span class="pre">-j</span> <span class="pre">JOB_ID</span></code> while an array runs and inspect <code class="docutils literal notranslate"><span class="pre">slurm-logs/</span></code> beside the manifest for task output. After the jobs end, check the application results.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_training.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--config<span class="w"> </span>train-smoke.yaml
 uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--config<span class="w"> </span>tune-smoke.yaml
 </pre></div>
 </div>
-<p>Training should report <code class="docutils literal notranslate"><span class="pre">Completed:</span> <span class="pre">2/2</span></code>. Tuning should report at least four <code class="docutils literal notranslate"><span class="pre">valid</span></code> trials. If workers fail, start with their Slurm logs. Check that the dataset and interpreter paths resolve on the workers. If your site requires environment modules, load them from a <a class="reference internal" href="guides/running-benchmarks/training.html#slurm-submit-config"><span class="std std-ref">launcher script</span></a>. Re-submit the same config once the earlier array has stopped to continue an unfinished run.</p>
+<p>Training should report <code class="docutils literal notranslate"><span class="pre">Completed:</span> <span class="pre">2/2</span></code>. Tuning should report four <code class="docutils literal notranslate"><span class="pre">valid</span></code> trials. If tasks fail, start with their Slurm logs. Check that the dataset and interpreter paths resolve on the workers. If your site requires environment modules, load them from a <a class="reference internal" href="guides/running-benchmarks/training.html#slurm-submit-config"><span class="std std-ref">launcher script</span></a>. Submit the same config again once the array has stopped to continue an unfinished run.</p>
 <p>See the <a class="reference internal" href="guides/running-benchmarks/training.html"><span class="std std-doc">training guide</span></a> for GPU resources and the <a class="reference internal" href="guides/running-benchmarks/tuning.html"><span class="std std-doc">tuning guide</span></a> for storage options, including an existing PostgreSQL service. For a larger run, copy <code class="docutils literal notranslate"><span class="pre">configs/train_eval/config_minimal.yaml</span></code> or <code class="docutils literal notranslate"><span class="pre">configs/train_eval/config_full.yaml</span></code> and choose the appropriate dataset, models, and devices. The <a class="reference internal" href="reference/configuration.html"><span class="std std-doc">configuration reference</span></a> lists the available settings.</p>
 </section>
 </section>

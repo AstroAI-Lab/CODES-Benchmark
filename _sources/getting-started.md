@@ -52,13 +52,13 @@ uv run run_training.py --slurm submit --config train-smoke.yaml
 uv run run_tuning.py --slurm submit --config tune-smoke.yaml
 ```
 
-Each command prints its Slurm job ID and manifest path. The training array has two assignments and the tuning array starts two workers that share one Optuna journal. Check Slurm with `squeue -j JOB_ID` while an array runs and inspect `slurm-logs/` beside the manifest for worker output. After the jobs end, check the application results.
+Each command prints its Slurm job ID and manifest path. The training array has two assignments. The tuning array has four tasks with at most two active at a time, and each task runs one trial against the shared Optuna journal. Check Slurm with `squeue -j JOB_ID` while an array runs and inspect `slurm-logs/` beside the manifest for task output. After the jobs end, check the application results.
 
 ```bash
 uv run run_training.py --slurm status --config train-smoke.yaml
 uv run run_tuning.py --slurm status --config tune-smoke.yaml
 ```
 
-Training should report `Completed: 2/2`. Tuning should report at least four `valid` trials. If workers fail, start with their Slurm logs. Check that the dataset and interpreter paths resolve on the workers. If your site requires environment modules, load them from a {ref}`launcher script <slurm-submit-config>`. Re-submit the same config once the earlier array has stopped to continue an unfinished run.
+Training should report `Completed: 2/2`. Tuning should report four `valid` trials. If tasks fail, start with their Slurm logs. Check that the dataset and interpreter paths resolve on the workers. If your site requires environment modules, load them from a {ref}`launcher script <slurm-submit-config>`. Submit the same config again once the array has stopped to continue an unfinished run.
 
 See the [training guide](guides/running-benchmarks/training.md) for GPU resources and the [tuning guide](guides/running-benchmarks/tuning.md) for storage options, including an existing PostgreSQL service. For a larger run, copy `configs/train_eval/config_minimal.yaml` or `configs/train_eval/config_full.yaml` and choose the appropriate dataset, models, and devices. The [configuration reference](reference/configuration.md) lists the available settings.

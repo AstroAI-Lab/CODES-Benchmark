@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Hyperparameter Tuning &#8212; CODES 0.3.0 documentation</title>
+    <title>Hyperparameter Tuning &#8212; CODES 0.3.1 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../../_static/documentation_options.js?v=83a61292"></script>
+    <script src="../../_static/documentation_options.js?v=385a908f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -132,8 +132,8 @@
       
     
     
-    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
-    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.1 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.1 documentation - Home"/>
   
   
 </a></div>
@@ -393,6 +393,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tuning-with-a-slurm-array">Tuning with a Slurm array</a><ul class="visible nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#submit-from-the-tuning-config">Submit from the tuning config</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prepare-and-submit-an-array-manually">Prepare and submit an array manually</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#extend-a-study-s-trial-budget">Extend a study’s trial budget</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capturing-the-best-hyperparameters">Capturing the best hyperparameters</a></li>
@@ -629,17 +630,22 @@ that shared filesystem by default. To use an existing PostgreSQL service,
 follow the <a class="reference internal" href="#tuning-postgresql-service"><span class="std std-ref">PostgreSQL setup</span></a>.</p>
 <section id="submit-from-the-tuning-config">
 <h3>Submit from the tuning config<a class="headerlink" href="#submit-from-the-tuning-config" title="Link to this heading">#</a></h3>
-<p>Add a top-level <code class="docutils literal notranslate"><span class="pre">slurm</span></code> block to your tuning YAML. <code class="docutils literal notranslate"><span class="pre">workers</span></code> sets the number
-of array tasks for the selected study. The tuning config’s <code class="docutils literal notranslate"><span class="pre">trials</span></code> setting
-sets the study-wide target. Status reports <code class="docutils literal notranslate"><span class="pre">valid</span></code> completions, <code class="docutils literal notranslate"><span class="pre">pareto_pruned</span></code>
-trials, and their sum in <code class="docutils literal notranslate"><span class="pre">target_count</span></code>. Already running trials can finish
-after the target is reached.</p>
+<p>Add a top-level <code class="docutils literal notranslate"><span class="pre">slurm</span></code> block to your tuning YAML. With the default
+<code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trial</span></code>, each array task runs one Optuna trial in its own process. The
+tuning config’s <code class="docutils literal notranslate"><span class="pre">trials</span></code> setting sets the study-wide target. A submit sizes the
+array to the target shortfall and remaining attempt budget. Set <code class="docutils literal notranslate"><span class="pre">array_size</span></code> to
+cap the number of tasks in one submission. Wait for the array to drain,
+then submit again to fill any remaining shortfall. <code class="docutils literal notranslate"><span class="pre">max_parallel</span></code> defaults to
+one concurrent task. The legacy <code class="docutils literal notranslate"><span class="pre">workers</span></code> setting supplies that concurrency
+limit when <code class="docutils literal notranslate"><span class="pre">max_parallel</span></code> is omitted. <code class="docutils literal notranslate"><span class="pre">slurm.time</span></code> sets the wall time for each
+trial task. If the task times out after Optuna starts the trial, it consumes
+an attempt.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">slurm</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trial</span>
 <span class="w">  </span><span class="nt">time</span><span class="p">:</span><span class="w"> </span><span class="s">"00:10:00"</span>
 <span class="w">  </span><span class="nt">cpus_per_task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">  </span><span class="nt">mem</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2G</span>
-<span class="w">  </span><span class="nt">workers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-<span class="w">  </span><span class="nt">max_parallel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">array_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="w">  </span><span class="nt">device</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cpu</span>
 </pre></div>
 </div>
@@ -648,7 +654,7 @@ uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">submit</span></code> prepares <code class="docutils literal notranslate"><span class="pre">tuned/&lt;tuning_id&gt;/&lt;study_name&gt;.slurm.json</span></code>, submits the
-workers, and prints the Slurm job ID. The job name defaults to
+trial tasks, and prints the Slurm job ID. The job name defaults to
 <code class="docutils literal notranslate"><span class="pre">codes-tune-&lt;study_name&gt;</span></code>. Set <code class="docutils literal notranslate"><span class="pre">slurm.job_name</span></code> to choose a custom name.
 Use the same resource and launcher
 settings described in <a class="reference internal" href="training.html#slurm-training-array"><span class="std std-ref">the training guide</span></a>.
@@ -664,31 +670,38 @@ mkdir<span class="w"> </span>-p<span class="w"> </span>logs
 </div>
 <p>Select a model with <code class="docutils literal notranslate"><span class="pre">--study</span></code> when the config lists several surrogates. Prepare
 from one process per study. Reuse the original manifest to resume the study.
-The <code class="docutils literal notranslate"><span class="pre">--max-attempts</span></code> option sets the maximum number of trial attempts that can
-train and defaults to twice the target.</p>
+In trial mode, each array task runs one trial. To enable several trials per task,
+pass <code class="docutils literal notranslate"><span class="pre">--slurm-mode</span> <span class="pre">pool</span></code> to the worker command.
+The <code class="docutils literal notranslate"><span class="pre">--max-attempts</span></code> option sets the maximum number of trial attempts and
+defaults to twice the target.</p>
 <p>Using the launcher from <a class="reference internal" href="training.html#slurm-training-array"><span class="std std-ref">the training guide</span></a>,
-this example starts four workers with one GPU and four CPU threads each. Set
-the scheduler options for your cluster.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sbatch<span class="w"> </span>--chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-3<span class="w"> </span>--ntasks<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span><span class="se">\</span>
+this example starts four trials with at most two active at a time. Use
+<code class="docutils literal notranslate"><span class="pre">next_array_size</span></code> from status to size the array after any prior array drains,
+and set the scheduler options for your cluster.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sbatch<span class="w"> </span>--chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-3%2<span class="w"> </span>--no-requeue<span class="w"> </span>--ntasks<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--cpus-per-task<span class="o">=</span><span class="m">4</span><span class="w"> </span>--time<span class="o">=</span><span class="m">02</span>:00:00<span class="w"> </span>--output<span class="o">=</span><span class="s1">'logs/tune-%A_%a.log'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>array-worker.sbatch<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>worker<span class="w"> </span>--manifest<span class="w"> </span>tuning.json<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--device<span class="w"> </span>cuda:0<span class="w"> </span>--cpu-threads<span class="w"> </span><span class="m">4</span>
 </pre></div>
 </div>
-<p>Workers sample and train independently against the shared study. Only completed
-trials with finite objectives and no recorded exception count toward the target.
-Trials already training can finish after the target is reached. The attempt cap
-also counts failed or pruned work. Journal storage has no Optuna heartbeat, so
+<p>In trial mode, each worker samples and trains one trial against the shared
+study. Valid completed trials and trials stopped by Pareto pruning count toward
+the target. A completed trial is valid when its objectives are finite and it
+has no recorded exception. A failed trial consumes an attempt, and the default
+attempt ceiling is twice the target. Journal storage has no Optuna heartbeat, so
 trials from workers killed abruptly can remain <code class="docutils literal notranslate"><span class="pre">RUNNING</span></code> and still use an attempt.
 If <code class="docutils literal notranslate"><span class="pre">status</span></code> reports <code class="docutils literal notranslate"><span class="pre">budget_exhausted</span></code>, the study cannot start more trials even
 if a trial is still marked <code class="docutils literal notranslate"><span class="pre">RUNNING</span></code>.
-PostgreSQL heartbeats let a later worker mark interrupted trials failed once
-their heartbeat expires. <a class="reference external" href="https://optuna.readthedocs.io/en/stable/reference/generated/optuna.storages.RDBStorage.html">Optuna RDBStorage</a></p>
+PostgreSQL heartbeats let a status check or a later worker mark interrupted
+trials failed once their heartbeat expires. <a class="reference external" href="https://optuna.readthedocs.io/en/stable/reference/generated/optuna.storages.RDBStorage.html">Optuna RDBStorage</a></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>status<span class="w"> </span>--manifest<span class="w"> </span>tuning.json
 </pre></div>
 </div>
-<p>Check <code class="docutils literal notranslate"><span class="pre">valid</span></code> against <code class="docutils literal notranslate"><span class="pre">target</span></code> after the array finishes. Use the original
-manifest for another array when the study still has budget. Keep the GPU model,
+<p>Check <code class="docutils literal notranslate"><span class="pre">target_count</span></code> against <code class="docutils literal notranslate"><span class="pre">target</span></code> after the array finishes. <code class="docutils literal notranslate"><span class="pre">failures</span></code>
+includes Optuna <code class="docutils literal notranslate"><span class="pre">FAIL</span></code> trials and invalid objective results. Check the array
+job ID with <code class="docutils literal notranslate"><span class="pre">sacct</span></code> and inspect the task logs for scheduler timeouts or jobs
+that exited before Optuna started. Use the original manifest for another array
+when the study still has budget. Its tasks sample fresh trials. Keep the GPU model,
 software, and inference workload consistent for every worker in a timed study.
 Pass the <code class="docutils literal notranslate"><span class="pre">tuning_id</span></code> as the study prefix when generating Pareto plots.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>codes.tune.evaluate_tuning<span class="w"> </span>--study_name<span class="w"> </span>my_tuning_id<span class="w"> </span>--chosen_indices<span class="w"> </span><span class="s1">''</span>
@@ -698,6 +711,28 @@ Pass the <code class="docutils literal notranslate"><span class="pre">tuning_id<
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>codes.tune.evaluate_tuning<span class="w"> </span>--study_name<span class="w"> </span>my_tuning_id<span class="w"> </span>--chosen_indices<span class="w"> </span><span class="s1">''</span>
 </pre></div>
 </div>
+</section>
+<section id="extend-a-study-s-trial-budget">
+<h3>Extend a study’s trial budget<a class="headerlink" href="#extend-a-study-s-trial-budget" title="Link to this heading">#</a></h3>
+<p>After the previous array drains, set a higher total target with <code class="docutils literal notranslate"><span class="pre">--slurm</span> <span class="pre">extend</span></code>.
+The following commands continue a study from 180 to 240 counted trials.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>extend<span class="w"> </span>--config<span class="w"> </span>tuning.yaml<span class="w"> </span>--study<span class="w"> </span>MultiONet<span class="w"> </span>--target<span class="w"> </span><span class="m">240</span>
+uv<span class="w"> </span>run<span class="w"> </span>run_tuning.py<span class="w"> </span>--slurm<span class="w"> </span>submit<span class="w"> </span>--config<span class="w"> </span>tuning.yaml<span class="w"> </span>--study<span class="w"> </span>MultiONet
+</pre></div>
+</div>
+<p>The effective budget is stored on the same Optuna study. Keep using the original
+YAML and manifest. Existing trials, checkpoints, and scientific settings carry
+over. <code class="docutils literal notranslate"><span class="pre">extend</span></code> updates the budget, and <code class="docutils literal notranslate"><span class="pre">submit</span></code> starts the additional trials.
+Use the same storage environment as the original run, including <code class="docutils literal notranslate"><span class="pre">--env-file</span> <span class="pre">.env</span></code>
+when using the PostgreSQL setup above.</p>
+<p>The default attempt ceiling increases by the same amount as the target. Use
+<code class="docutils literal notranslate"><span class="pre">--max-attempts</span></code> on <code class="docutils literal notranslate"><span class="pre">extend</span></code> to specify a higher total attempt ceiling if
+the default cannot cover the remaining trials after failed attempts. You can
+also raise the ceiling alone by passing the current <code class="docutils literal notranslate"><span class="pre">--target</span></code>. For a study
+prepared manually, pass <code class="docutils literal notranslate"><span class="pre">--manifest</span> <span class="pre">tuning.json</span></code> to <code class="docutils literal notranslate"><span class="pre">extend</span></code> and check its new
+<code class="docutils literal notranslate"><span class="pre">next_array_size</span></code> before submitting with <code class="docutils literal notranslate"><span class="pre">sbatch</span></code>. Check that all tasks have
+exited before extending, including arrays submitted manually or with an older
+CODES version.</p>
 </section>
 </section>
 <section id="capturing-the-best-hyperparameters">
@@ -890,6 +925,7 @@ available for local runs. Use one worker with SQLite to avoid writer contention.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tuning-with-a-slurm-array">Tuning with a Slurm array</a><ul class="visible nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#submit-from-the-tuning-config">Submit from the tuning config</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prepare-and-submit-an-array-manually">Prepare and submit an array manually</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#extend-a-study-s-trial-budget">Extend a study’s trial budget</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capturing-the-best-hyperparameters">Capturing the best hyperparameters</a></li>

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>codes package &#8212; CODES 0.3.0 documentation</title>
+    <title>codes package &#8212; CODES 0.3.1 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=83a61292"></script>
+    <script src="../_static/documentation_options.js?v=385a908f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -130,8 +130,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
-    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.1 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.1 documentation - Home"/>
   
   
 </a></div>
@@ -399,6 +399,8 @@
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.workers"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.workers</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.ensure_no_active_submission"><code class="docutils literal notranslate"><span class="pre">ensure_no_active_submission()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.submission_lock"><code class="docutils literal notranslate"><span class="pre">submission_lock()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.submit_array"><code class="docutils literal notranslate"><span class="pre">submit_array()</span></code></a></li>
 </ul>
 </li>
@@ -894,6 +896,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="codes.tune.html#module-codes.tune.slurm">codes.tune.slurm module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.slurm.extend"><code class="docutils literal notranslate"><span class="pre">extend()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.slurm.prepare"><code class="docutils literal notranslate"><span class="pre">prepare()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.slurm.status"><code class="docutils literal notranslate"><span class="pre">status()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codes.tune.html#codes.tune.slurm.worker"><code class="docutils literal notranslate"><span class="pre">worker()</span></code></a></li>
@@ -1120,12 +1123,34 @@
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="codes.slurm.submit_array">
-<span class="sig-prename descclassname"><span class="pre">codes.slurm.</span></span><span class="sig-name descname"><span class="pre">submit_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">manifest</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">worker_args</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_job_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.slurm.submit_array" title="Link to this definition">#</a></dt>
-<dd><p>Submit array indices and return the parsable Slurm job id.</p>
+<dt class="sig sig-object py" id="codes.slurm.ensure_no_active_submission">
+<span class="sig-prename descclassname"><span class="pre">codes.slurm.</span></span><span class="sig-name descname"><span class="pre">ensure_no_active_submission</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">manifest</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.slurm.ensure_no_active_submission" title="Link to this definition">#</a></dt>
+<dd><p>Reject receipts whose jobs are still in the user’s Slurm queue.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="codes.slurm.submission_lock">
+<span class="sig-prename descclassname"><span class="pre">codes.slurm.</span></span><span class="sig-name descname"><span class="pre">submission_lock</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.slurm.submission_lock" title="Link to this definition">#</a></dt>
+<dd><p>Serialize submit and budget changes for a canonical study key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="codes.slurm.submit_array">
+<span class="sig-prename descclassname"><span class="pre">codes.slurm.</span></span><span class="sig-name descname"><span class="pre">submit_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">manifest</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">worker_args</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_job_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">no_requeue</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">submission_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.slurm.submit_array" title="Link to this definition">#</a></dt>
+<dd><p>Submit an array, resolving dynamic indices after checking the prior job.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1188,6 +1213,8 @@
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.SlurmOptions.workers"><code class="docutils literal notranslate"><span class="pre">SlurmOptions.workers</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.ensure_no_active_submission"><code class="docutils literal notranslate"><span class="pre">ensure_no_active_submission()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.submission_lock"><code class="docutils literal notranslate"><span class="pre">submission_lock()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.slurm.submit_array"><code class="docutils literal notranslate"><span class="pre">submit_array()</span></code></a></li>
 </ul>
 </li>

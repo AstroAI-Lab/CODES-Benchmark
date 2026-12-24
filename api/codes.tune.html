@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>codes.tune package &#8212; CODES 0.3.0 documentation</title>
+    <title>codes.tune package &#8212; CODES 0.3.1 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=83a61292"></script>
+    <script src="../_static/documentation_options.js?v=385a908f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -130,8 +130,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.0 documentation - Home"/>
-    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="CODES 0.3.1 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="CODES 0.3.1 documentation - Home"/>
   
   
 </a></div>
@@ -429,6 +429,7 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-codes.tune.slurm">codes.tune.slurm module</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.tune.slurm.extend"><code class="docutils literal notranslate"><span class="pre">extend()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.tune.slurm.prepare"><code class="docutils literal notranslate"><span class="pre">prepare()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.tune.slurm.status"><code class="docutils literal notranslate"><span class="pre">status()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.tune.slurm.worker"><code class="docutils literal notranslate"><span class="pre">worker()</span></code></a></li>
@@ -955,6 +956,17 @@ tuple[float, float]: (loss, endpoint workload geomean latency) in multi-objectiv
 <p>The manifest is prepared once and read by independent array tasks. Connection
 credentials stay in CODES_OPTUNA_STORAGE_URL and are never written to the manifest.</p>
 <dl class="py function">
+<dt class="sig sig-object py" id="codes.tune.slurm.extend">
+<span class="sig-prename descclassname"><span class="pre">codes.tune.slurm.</span></span><span class="sig-name descname"><span class="pre">extend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_attempts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.tune.slurm.extend" title="Link to this definition">#</a></dt>
+<dd><p>Increase a study budget without changing its frozen manifest.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="codes.tune.slurm.prepare">
 <span class="sig-prename descclassname"><span class="pre">codes.tune.slurm.</span></span><span class="sig-name descname"><span class="pre">prepare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">surrogate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_attempts</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.tune.slurm.prepare" title="Link to this definition">#</a></dt>
 <dd><dl class="field-list simple">
@@ -976,7 +988,7 @@ credentials stay in CODES_OPTUNA_STORAGE_URL and are never written to the manife
 
 <dl class="py function">
 <dt class="sig sig-object py" id="codes.tune.slurm.worker">
-<span class="sig-prename descclassname"><span class="pre">codes.tune.slurm.</span></span><span class="sig-name descname"><span class="pre">worker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpu_threads</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.tune.slurm.worker" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">codes.tune.slurm.</span></span><span class="sig-name descname"><span class="pre">worker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpu_threads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'trial'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#codes.tune.slurm.worker" title="Link to this definition">#</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
@@ -1491,6 +1503,7 @@ tuple[float, float]: (loss, endpoint workload geomean latency) in multi-objectiv
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-codes.tune.slurm">codes.tune.slurm module</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.tune.slurm.extend"><code class="docutils literal notranslate"><span class="pre">extend()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.tune.slurm.prepare"><code class="docutils literal notranslate"><span class="pre">prepare()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.tune.slurm.status"><code class="docutils literal notranslate"><span class="pre">status()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#codes.tune.slurm.worker"><code class="docutils literal notranslate"><span class="pre">worker()</span></code></a></li>
