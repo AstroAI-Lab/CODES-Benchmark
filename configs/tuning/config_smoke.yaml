@@ -21,9 +21,9 @@ surrogates:
         low: 8
         high: 16
 slurm:
+  mode: trial
   device: cpu
   cpus_per_task: 1
   mem: 2G
   time: "00:10:00"
-  workers: 2
   max_parallel: 2

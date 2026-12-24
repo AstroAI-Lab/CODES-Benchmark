@@ -19,8 +19,8 @@ authors:
     orcid: "https://orcid.org/0000-0002-6064-1964"
   - family-names: Möschter
     given-names: Gianluca
-version: 0.3.0
-date-released: "2026-11-27"
+version: 0.3.1
+date-released: "2026-12-22"
 license: GPL-3.0
 repository-code: "https://github.com/AstroAI-Lab/CODES-Benchmark"
 url: "https://astroai-lab.de/CODES-Benchmark/"

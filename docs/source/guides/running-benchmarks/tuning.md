@@ -216,19 +216,24 @@ follow the {ref}`PostgreSQL setup <tuning-postgresql-service>`.
 
 ### Submit from the tuning config
 
-Add a top-level `slurm` block to your tuning YAML. `workers` sets the number
-of array tasks for the selected study. The tuning config's `trials` setting
-sets the study-wide target. Status reports `valid` completions, `pareto_pruned`
-trials, and their sum in `target_count`. Already running trials can finish
-after the target is reached.
+Add a top-level `slurm` block to your tuning YAML. With the default
+`mode: trial`, each array task runs one Optuna trial in its own process. The
+tuning config's `trials` setting sets the study-wide target. A submit sizes the
+array to the target shortfall and remaining attempt budget. Set `array_size` to
+cap the number of tasks in one submission. Wait for the array to drain,
+then submit again to fill any remaining shortfall. `max_parallel` defaults to
+one concurrent task. The legacy `workers` setting supplies that concurrency
+limit when `max_parallel` is omitted. `slurm.time` sets the wall time for each
+trial task. If the task times out after Optuna starts the trial, it consumes
+an attempt.
 
 ```yaml
 slurm:
+  mode: trial
   time: "00:10:00"
   cpus_per_task: 1
   mem: 2G
-  workers: 2
-  max_parallel: 2
+  array_size: 2
   device: cpu
 ```
 
@@ -238,7 +243,7 @@ uv run run_tuning.py --slurm status --config tuning.yaml --study MultiONet
 ```
 
 `submit` prepares `tuned/<tuning_id>/<study_name>.slurm.json`, submits the
-workers, and prints the Slurm job ID. The job name defaults to
+trial tasks, and prints the Slurm job ID. The job name defaults to
 `codes-tune-<study_name>`. Set `slurm.job_name` to choose a custom name.
 Use the same resource and launcher
 settings described in {ref}`the training guide <slurm-training-array>`.
@@ -255,36 +260,43 @@ mkdir -p logs
 
 Select a model with `--study` when the config lists several surrogates. Prepare
 from one process per study. Reuse the original manifest to resume the study.
-The `--max-attempts` option sets the maximum number of trial attempts that can
-train and defaults to twice the target.
+In trial mode, each array task runs one trial. To enable several trials per task,
+pass `--slurm-mode pool` to the worker command.
+The `--max-attempts` option sets the maximum number of trial attempts and
+defaults to twice the target.
 
 Using the launcher from {ref}`the training guide <slurm-training-array>`,
-this example starts four workers with one GPU and four CPU threads each. Set
-the scheduler options for your cluster.
+this example starts four trials with at most two active at a time. Use
+`next_array_size` from status to size the array after any prior array drains,
+and set the scheduler options for your cluster.
 
 ```bash
-sbatch --chdir="$PWD" --array=0-3 --ntasks=1 --gres=gpu:1 \
+sbatch --chdir="$PWD" --array=0-3%2 --no-requeue --ntasks=1 --gres=gpu:1 \
     --cpus-per-task=4 --time=02:00:00 --output='logs/tune-%A_%a.log' \
     array-worker.sbatch run_tuning.py --slurm worker --manifest tuning.json \
     --device cuda:0 --cpu-threads 4
 ```
 
-Workers sample and train independently against the shared study. Only completed
-trials with finite objectives and no recorded exception count toward the target.
-Trials already training can finish after the target is reached. The attempt cap
-also counts failed or pruned work. Journal storage has no Optuna heartbeat, so
+In trial mode, each worker samples and trains one trial against the shared
+study. Valid completed trials and trials stopped by Pareto pruning count toward
+the target. A completed trial is valid when its objectives are finite and it
+has no recorded exception. A failed trial consumes an attempt, and the default
+attempt ceiling is twice the target. Journal storage has no Optuna heartbeat, so
 trials from workers killed abruptly can remain `RUNNING` and still use an attempt.
 If `status` reports `budget_exhausted`, the study cannot start more trials even
 if a trial is still marked `RUNNING`.
-PostgreSQL heartbeats let a later worker mark interrupted trials failed once
-their heartbeat expires. [Optuna RDBStorage](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.storages.RDBStorage.html)
+PostgreSQL heartbeats let a status check or a later worker mark interrupted
+trials failed once their heartbeat expires. [Optuna RDBStorage](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.storages.RDBStorage.html)
 
 ```bash
 uv run run_tuning.py --slurm status --manifest tuning.json
 ```
 
-Check `valid` against `target` after the array finishes. Use the original
-manifest for another array when the study still has budget. Keep the GPU model,
+Check `target_count` against `target` after the array finishes. `failures`
+includes Optuna `FAIL` trials and invalid objective results. Check the array
+job ID with `sacct` and inspect the task logs for scheduler timeouts or jobs
+that exited before Optuna started. Use the original manifest for another array
+when the study still has budget. Its tasks sample fresh trials. Keep the GPU model,
 software, and inference workload consistent for every worker in a timed study.
 Pass the `tuning_id` as the study prefix when generating Pareto plots.
 
@@ -297,6 +309,31 @@ For a PostgreSQL study configured through `.env`, use this command.
 ```bash
 uv run --env-file .env python -m codes.tune.evaluate_tuning --study_name my_tuning_id --chosen_indices ''
 ```
+
+### Extend a study's trial budget
+
+After the previous array drains, set a higher total target with `--slurm extend`.
+The following commands continue a study from 180 to 240 counted trials.
+
+```bash
+uv run run_tuning.py --slurm extend --config tuning.yaml --study MultiONet --target 240
+uv run run_tuning.py --slurm submit --config tuning.yaml --study MultiONet
+```
+
+The effective budget is stored on the same Optuna study. Keep using the original
+YAML and manifest. Existing trials, checkpoints, and scientific settings carry
+over. `extend` updates the budget, and `submit` starts the additional trials.
+Use the same storage environment as the original run, including `--env-file .env`
+when using the PostgreSQL setup above.
+
+The default attempt ceiling increases by the same amount as the target. Use
+`--max-attempts` on `extend` to specify a higher total attempt ceiling if
+the default cannot cover the remaining trials after failed attempts. You can
+also raise the ceiling alone by passing the current `--target`. For a study
+prepared manually, pass `--manifest tuning.json` to `extend` and check its new
+`next_array_size` before submitting with `sbatch`. Check that all tasks have
+exited before extending, including arrays submitted manually or with an older
+CODES version.
 
 ## Capturing the best hyperparameters
 

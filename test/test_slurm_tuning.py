@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import optuna
@@ -68,49 +70,46 @@ def test_prepare_freezes_config_and_rejects_changes(config, setup):
     assert study.user_attrs[slurm.STUDY_FINGERPRINT]
 
 
-def test_submit_prepares_selected_study_and_uses_worker_count(
-    config, setup, monkeypatch
+@pytest.mark.parametrize(
+    ("settings", "array_spec", "mode"),
+    [
+        ({}, "0-1%1", "trial"),
+        ({"workers": 3}, "0-1%3", "trial"),
+        ({"array_size": 1, "max_parallel": 2}, "0%2", "trial"),
+        ({"mode": "pool", "workers": 3}, "0-2", "pool"),
+    ],
+)
+def test_submit_prepares_selected_study(
+    config, setup, monkeypatch, settings, array_spec, mode
 ):
-    from types import SimpleNamespace
-
     import run_tuning
 
-    path, _ = setup
-    config["slurm"] = {"workers": 3, "cpus_per_task": 2}
+    config["slurm"] = {"cpus_per_task": 2, **settings}
     submitted = []
+
+    def run(command, **kwargs):
+        assert command[0] == "sbatch"
+        submitted.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="7654\n", stderr="")
+
+    monkeypatch.setattr("codes.slurm.subprocess.run", run)
     monkeypatch.setattr(
-        "codes.slurm.submit_array",
-        lambda manifest, indices, options, worker_args, default_job_name: (
-            submitted.append(
-                (manifest, indices, options, worker_args, default_job_name)
-            )
-            or "7654"
-        ),
-    )
-    monkeypatch.setattr(
-        run_tuning,
-        "parse_arguments",
-        lambda: SimpleNamespace(
-            config="optuna.yaml",
-            slurm="submit",
-            manifest=None,
-            study="FullyConnected",
-            max_attempts=None,
-            device="cpu",
-            cpu_threads=1,
-        ),
+        sys,
+        "argv",
+        ["run_tuning.py", "--slurm", "submit", "--study", "FullyConnected"],
     )
     monkeypatch.setattr(run_tuning, "load_yaml_config", lambda _: config)
     run_tuning.main()
-    manifest, indices, options, worker_args, job_name = submitted[0]
-    assert (
-        manifest
-        == Path("tuned/slurm_example/slurm_example_fullyconnected.slurm.json").resolve()
-    )
-    assert indices == [0, 1, 2]
-    assert options.cpus_per_task == 2
-    assert job_name == "codes-tune-slurm_example_fullyconnected"
-    assert worker_args[worker_args.index("--cpu-threads") + 1] == "2"
+    command = submitted[0]
+    manifest = Path("tuned/slurm_example/slurm_example_fullyconnected.slurm.json")
+    assert f"--array={array_spec}" in command
+    assert "--cpus-per-task=2" in command
+    assert "--job-name=codes-tune-slurm_example_fullyconnected" in command
+    worker = command[command.index("--wrap") + 1]
+    assert "--cpu-threads 2" in worker
+    assert str(manifest.resolve()) in worker
+    assert ("--slurm-mode pool" in worker) == (mode == "pool")
+    assert ("--no-requeue" in command) == (mode == "trial")
     assert "slurm" not in json.loads(manifest.read_text())["config"]
 
 
@@ -170,6 +169,11 @@ def test_worker_completes_target_and_resumes(config, setup, monkeypatch):
 
     monkeypatch.setattr(slurm, "create_objective", make_objective)
     slurm.worker(path, "cpu", 1)
+    assert observed == [0]
+    counts = slurm.status(path)
+    assert counts["target_count"] == 1
+    assert counts["failures"] == 0
+    slurm.worker(path, "cpu", 1)
     slurm.worker(path, "cpu", 1)
     study = optuna.load_study(
         study_name="slurm_example_fullyconnected", storage=storage
@@ -180,9 +184,195 @@ def test_worker_completes_target_and_resumes(config, setup, monkeypatch):
     assert slurm.status(path)["valid"] == 2
 
 
-def test_journal_worker_counts_pareto_prunes_toward_target(config, setup, monkeypatch):
-    import sys
+def test_submit_tops_up_failed_trials_after_previous_array_drains(
+    config, setup, monkeypatch
+):
+    import run_tuning
 
+    path, storage = setup
+    cli = [
+        "run_tuning.py",
+        "--slurm",
+        "submit",
+        "--study",
+        "FullyConnected",
+        "--manifest",
+        str(path),
+    ]
+    monkeypatch.setattr(run_tuning, "load_yaml_config", lambda _: config)
+    submitted = []
+    active_job = ""
+
+    def run(command, **kwargs):
+        if command[0] == "squeue":
+            return subprocess.CompletedProcess(command, 0, stdout=active_job, stderr="")
+        assert command[0] == "sbatch"
+        submitted.append(command)
+        return subprocess.CompletedProcess(
+            command, 0, stdout=f"{7654 + len(submitted)}\n", stderr=""
+        )
+
+    def objective(trial):
+        trial.suggest_int("hidden_size", 2, 4)
+        if trial.number == 0:
+            trial.set_user_attr("exception", "simulated OOM")
+        return 0.5
+
+    monkeypatch.setattr("codes.slurm.subprocess.run", run)
+    monkeypatch.setattr(slurm, "create_objective", lambda *a: objective)
+    monkeypatch.setattr(sys, "argv", [*cli, "--max-attempts", "3"])
+    run_tuning.main()
+    assert "--array=0-1%1" in submitted[0]
+    slurm.worker(path, "cpu", 1)
+    monkeypatch.setenv("SLURM_ARRAY_TASK_ID", "1")
+    slurm.worker(path, "cpu", 1)
+    counts = slurm.status(path)
+    assert counts["target_count"] == 1
+    assert counts["failures"] == 1
+    assert counts["remaining_attempts"] == 1
+    assert counts["next_array_size"] == 1
+
+    monkeypatch.setattr(sys, "argv", cli)
+    active_job = "7655\n"
+    with pytest.raises(RuntimeError, match="active Slurm job 7655"):
+        run_tuning.main()
+    alternate_manifest = path.with_name("alternate.json")
+    monkeypatch.setattr(
+        sys, "argv", [*cli[:-1], str(alternate_manifest), "--max-attempts", "3"]
+    )
+    with pytest.raises(RuntimeError, match="active Slurm job 7655"):
+        run_tuning.main()
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [cli[0], "--slurm", "extend", "--manifest", str(path), "--target", "3"],
+    )
+    with pytest.raises(RuntimeError, match="active Slurm job 7655"):
+        run_tuning.main()
+    assert slurm.status(path)["target"] == 2
+    assert len(submitted) == 1
+
+    active_job = ""
+    monkeypatch.setattr(sys, "argv", cli)
+    run_tuning.main()
+    assert "--array=0%1" in submitted[1]
+    assert json.loads(path.read_text())["max_attempts"] == 3
+    monkeypatch.setenv("SLURM_ARRAY_TASK_ID", "0")
+    monkeypatch.setenv("SLURM_ARRAY_JOB_ID", "7656")
+    slurm.worker(path, "cpu", 1)
+    run_tuning.main()
+    assert len(submitted) == 2
+    study = optuna.load_study(
+        study_name="slurm_example_fullyconnected", storage=storage
+    )
+    assert len(study.trials) == 3
+    assert all("hidden_size" in trial.params for trial in study.trials)
+    assert slurm.status(path)["target_count"] == 2
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            cli[0],
+            "--slurm",
+            "extend",
+            "--manifest",
+            str(path),
+            "--target",
+            "3",
+            "--max-attempts",
+            "3",
+        ],
+    )
+    with pytest.raises(ValueError, match="Use --max-attempts 4 or higher"):
+        run_tuning.main()
+    assert slurm.status(path)["target"] == 2
+
+
+def test_extend_preserves_manifest_and_journal_history(config, setup, monkeypatch):
+    import run_tuning
+
+    path, _ = setup
+    original_storage = slurm.create_optuna_storage
+    monkeypatch.setattr(
+        slurm,
+        "_storage",
+        lambda metadata, *, create=True: original_storage(
+            {"storage": metadata}, "unused", create=create
+        )[0],
+    )
+    config["storage"] = {"backend": "journal"}
+    monkeypatch.setattr(run_tuning, "load_yaml_config", lambda _: config)
+    submitted = []
+
+    def run(command, **kwargs):
+        if command[0] == "squeue":
+            return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+        assert command[0] == "sbatch"
+        submitted.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="1234\n", stderr="")
+
+    def objective(trial):
+        return float(trial.suggest_int("hidden_size", 2, 4))
+
+    monkeypatch.setattr("codes.slurm.subprocess.run", run)
+    monkeypatch.setattr(slurm, "create_objective", lambda *a: objective)
+    cli = ["run_tuning.py", "--slurm", "submit", "--study", "FullyConnected"]
+    monkeypatch.setattr(sys, "argv", [*cli, "--max-attempts", "3"])
+    run_tuning.main()
+    path = Path("tuned/slurm_example/slurm_example_fullyconnected.slurm.json")
+    original_manifest = path.read_bytes()
+    workspace = path.parent / "optuna_config.yaml"
+    original_workspace = workspace.read_bytes()
+    manifest = json.loads(original_manifest)
+    storage = slurm._storage(manifest["storage"], create=False)
+
+    def existing_study():
+        return optuna.load_study(study_name=manifest["study_name"], storage=storage)
+
+    for index in range(2):
+        monkeypatch.setenv("SLURM_ARRAY_TASK_ID", str(index))
+        slurm.worker(path, "cpu", 1)
+    previous_trials = existing_study().trials
+
+    extend = ["run_tuning.py", "--slurm", "extend", "--study", "FullyConnected"]
+    monkeypatch.setattr(sys, "argv", [*extend, "--target", "4"])
+    run_tuning.main()
+    run_tuning.main()
+    assert len(submitted) == 1
+    assert path.read_bytes() == original_manifest
+    assert workspace.read_bytes() == original_workspace
+    assert existing_study().trials == previous_trials
+    counts = slurm.status(path)
+    assert counts["target"] == 4
+    assert counts["max_attempts"] == 5
+    assert counts["next_array_size"] == 2
+
+    monkeypatch.setattr(sys, "argv", cli)
+    run_tuning.main()
+    assert len(submitted) == 2
+    assert "--array=0-1%1" in submitted[1]
+    monkeypatch.setenv("SLURM_ARRAY_JOB_ID", "1234")
+    for index in range(2):
+        monkeypatch.setenv("SLURM_ARRAY_TASK_ID", str(index))
+        slurm.worker(path, "cpu", 1)
+    assert slurm.status(path)["target_count"] == 4
+    assert existing_study().trials[:2] == previous_trials
+
+    monkeypatch.setattr(sys, "argv", [*extend, "--target", "3"])
+    with pytest.raises(ValueError):
+        run_tuning.main()
+    monkeypatch.setattr(sys, "argv", [*extend, "--target", "4", "--max-attempts", "4"])
+    with pytest.raises(ValueError):
+        run_tuning.main()
+    monkeypatch.setattr(sys, "argv", [*extend, "--target", "4", "--max-attempts", "8"])
+    run_tuning.main()
+    counts = slurm.status(path)
+    assert counts["target"] == 4
+    assert counts["max_attempts"] == 8
+    assert counts["next_array_size"] == 0
+
+
+def test_journal_worker_counts_pareto_prunes_toward_target(config, setup, monkeypatch):
     import run_tuning
 
     path, _ = setup
@@ -216,6 +406,7 @@ def test_journal_worker_counts_pareto_prunes_toward_target(config, setup, monkey
     monkeypatch.setattr(slurm, "create_objective", lambda *a: objective)
     slurm.worker(path, "cpu", 1)
     slurm.worker(path, "cpu", 1)
+    slurm.worker(path, "cpu", 1)
     counts = slurm.status(path)
     assert counts["valid"] == 1
     assert counts["pruned"] == 2
@@ -240,7 +431,8 @@ def test_journal_worker_counts_pareto_prunes_toward_target(config, setup, monkey
         ],
     )
     monkeypatch.setattr(
-        "codes.slurm.submit_array", lambda *a, **k: pytest.fail("Study reached target")
+        "codes.slurm.subprocess.run",
+        lambda *a, **k: pytest.fail("Study reached target"),
     )
     run_tuning.main()
 
@@ -261,12 +453,17 @@ def test_worker_limits_failed_attempts(config, setup, monkeypatch):
     monkeypatch.setattr(slurm, "create_objective", make_objective)
     slurm.worker(path, "cpu", 1)
     slurm.worker(path, "cpu", 1)
+    slurm.worker(path, "cpu", 1)
     study = optuna.load_study(
         study_name="slurm_example_fullyconnected", storage=storage
     )
     assert observed == [0, 1]
     assert slurm._counts(study)["valid"] == 0
     assert all(t.state == TrialState.COMPLETE for t in study.trials)
+    counts = slurm.status(path)
+    assert counts["budget_exhausted"]
+    assert counts["failures"] == 2
+    assert counts["next_array_size"] == 0
 
 
 def test_preexisting_unmarked_study_and_modified_manifest_rejected(config, setup):
@@ -495,7 +692,7 @@ def test_model_configuration_rechecked_before_each_objective(
 
     monkeypatch.setattr(slurm, "create_objective", make_objective)
     with pytest.raises(ValueError, match="configuration changed"):
-        slurm.worker(path, "cpu", 1)
+        slurm.worker(path, "cpu", 1, mode="pool")
     assert observed == [0]
     study = optuna.load_study(
         study_name="slurm_example_fullyconnected", storage=storage

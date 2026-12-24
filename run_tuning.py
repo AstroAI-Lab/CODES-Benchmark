@@ -362,7 +362,10 @@ def parse_arguments():
         default="configs/tuning/config_smoke.yaml",
         help="Path to tuning config YAML.",
     )
-    parser.add_argument("--slurm", choices=("prepare", "worker", "status", "submit"))
+    parser.add_argument(
+        "--slurm", choices=("prepare", "worker", "status", "submit", "extend")
+    )
+    parser.add_argument("--slurm-mode", choices=("trial", "pool"))
     parser.add_argument("--manifest", type=Path, help="Frozen Slurm study manifest")
     parser.add_argument(
         "--study", help="Surrogate to select from a multi-model tuning config"
@@ -370,9 +373,19 @@ def parse_arguments():
     parser.add_argument(
         "--max-attempts", type=int, help="Maximum training attempts for the study"
     )
+    parser.add_argument(
+        "--target",
+        type=int,
+        help="New counted-trial target (valid plus Pareto-pruned) for --slurm extend",
+    )
     parser.add_argument("--device", default="cpu", help="Device visible to this worker")
     parser.add_argument("--cpu-threads", type=int, default=1)
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.slurm == "extend" and args.target is None:
+        parser.error("--slurm extend requires --target")
+    if args.target is not None and args.slurm != "extend":
+        parser.error("--target requires --slurm extend")
+    return args
 
 
 def main():
@@ -386,7 +399,26 @@ def main():
             from codes.slurm import SlurmOptions, submit_array
 
             config = apply_tuning_defaults(load_yaml_config(args.config))
-            options = SlurmOptions.from_config(config.get("slurm", {}))
+            slurm_config = config.get("slurm")
+            if slurm_config is None:
+                slurm_config = {}
+            if not isinstance(slurm_config, dict):
+                raise ValueError("slurm configuration must be a mapping")
+            option_config = slurm_config.copy()
+            configured_mode = option_config.pop("mode", "trial")
+            mode = args.slurm_mode or configured_mode
+            if mode not in {"trial", "pool"}:
+                raise ValueError("slurm.mode must be 'trial' or 'pool'")
+            array_size = option_config.pop("array_size", None)
+            if array_size is not None and (
+                type(array_size) is not int or array_size < 1
+            ):
+                raise ValueError("slurm.array_size must be a positive integer")
+            if mode == "trial":
+                option_config.setdefault(
+                    "max_parallel", option_config.get("workers", 1)
+                )
+            options = SlurmOptions.from_config(option_config)
             data_path = (
                 Path("datasets") / config["dataset"]["name"].lower() / "data.hdf5"
             )
@@ -394,17 +426,12 @@ def main():
                 raise FileNotFoundError(
                     f"Dataset must be staged before Slurm submission: {data_path}"
                 )
-            selected, study_name = slurm._study_config(config, args.study)
-            manifest = (
-                args.manifest
-                or Path("tuned") / config["tuning_id"] / f"{study_name}.slurm.json"
+            _, study_name = slurm._study_config(config, args.study)
+            study_path = (
+                Path("tuned") / config["tuning_id"] / f"{study_name}.slurm.json"
             )
-            manifest = Path(manifest).resolve()
+            manifest = (args.manifest or study_path).resolve()
             slurm.prepare(config, manifest, args.study, args.max_attempts)
-            counts = slurm.status(manifest)
-            if counts["target_count"] >= selected["n_trials"]:
-                print(f"Study {study_name} is complete; no array submitted")
-                return
             worker_args = [
                 str(Path(__file__).resolve()),
                 "--slurm",
@@ -415,17 +442,38 @@ def main():
                 options.device,
                 "--cpu-threads",
                 str(options.cpus_per_task),
+                "--slurm-mode",
+                mode,
             ]
+
+            def fresh_indices() -> range:
+                counts = slurm.status(manifest)
+                if counts["target_deficit"] == 0:
+                    print(f"Study {study_name} reached its target. No array submitted.")
+                    return range(0)
+                if counts["budget_exhausted"]:
+                    print(
+                        f"Study {study_name} exhausted its attempt budget. No array submitted."
+                    )
+                    return range(0)
+                if mode == "pool":
+                    return range(options.workers)
+                size = counts["next_array_size"]
+                return range(min(size, array_size) if array_size is not None else size)
+
             job_id = submit_array(
                 manifest,
-                list(range(options.workers)),
+                fresh_indices,
                 options,
                 worker_args,
                 default_job_name=f"codes-tune-{study_name}",
+                no_requeue=mode == "trial",
+                submission_key=study_path,
             )
-            print(f"Submitted Slurm job {job_id} for manifest {manifest}")
+            if job_id is not None:
+                print(f"Submitted Slurm job {job_id} for manifest {manifest}")
             return
-        if args.manifest is None and args.slurm == "status":
+        if args.manifest is None and args.slurm in {"status", "extend"}:
             config = apply_tuning_defaults(load_yaml_config(args.config))
             _, study_name = slurm._study_config(config, args.study)
             args.manifest = (
@@ -440,8 +488,12 @@ def main():
                 args.study,
                 args.max_attempts,
             )
+        elif args.slurm == "extend":
+            slurm.extend(args.manifest, args.target, args.max_attempts)
         elif args.slurm == "worker":
-            slurm.worker(args.manifest, args.device, args.cpu_threads)
+            slurm.worker(
+                args.manifest, args.device, args.cpu_threads, args.slurm_mode or "trial"
+            )
         else:
             slurm.status(args.manifest)
         return

@@ -32,10 +32,11 @@ multi_objective_pruning:
 storage:
   backend: journal
 slurm:
+  mode: trial
   device: cuda:0
   gres: gpu:1
   cpus_per_task: 2
-  workers: 1
+  max_parallel: 1
 global_optuna_params:
   learning_rate:
     type: float

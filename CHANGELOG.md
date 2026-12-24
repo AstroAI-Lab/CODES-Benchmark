@@ -8,7 +8,20 @@ affecting results".
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-11-27
+## [0.3.1] - 2026-12-22
+
+### Added
+
+- `run_tuning.py --slurm extend` raises an existing study's trial target or
+  attempt ceiling while preserving Optuna history and the original manifest.
+
+### Changed
+
+- Slurm tuning defaults to one Optuna trial per array task. Submissions size the
+  array to the study shortfall and remaining attempt budget, with optional
+  `slurm.array_size` caps. Pool mode remains available as an opt-in.
+
+## [0.3.0] - 2026-11-30
 
 ### Added
 
@@ -192,7 +205,8 @@ optimizer and seeding fixes below; the conclusions of the paper are unchanged.
 
 The version used for the A&A paper.
 
-[Unreleased]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AstroAI-Lab/CODES-Benchmark/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AstroAI-Lab/CODES-Benchmark/releases/tag/v0.1.0

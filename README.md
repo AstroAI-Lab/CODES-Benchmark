@@ -45,7 +45,7 @@ python run_eval.py --config configs/train_eval/config_smoke.yaml
 python run_tuning.py --config configs/tuning/config_smoke.yaml
 ```
 
-These CPU examples use [Lotka–Volterra](https://zenodo.org/records/14703867), a 4.9 MB download. Training writes to `trained/`, evaluation writes to `results/`, and tuning writes to `tuned/`. On a Slurm cluster, use the same examples with `--slurm submit` and your site's scheduler settings. Follow the [first-run guide](docs/source/getting-started.md#first-run-on-slurm) for the cluster commands.
+These CPU examples use [Lotka–Volterra](https://zenodo.org/records/14703867), a 4.9 MB download. Training writes to `trained/`, evaluation writes to `results/`, and tuning writes to `tuned/`. On a Slurm cluster, use the same examples with `--slurm submit` and your site's scheduler settings. Slurm tuning runs one trial per array task by default. Follow the [first-run guide](docs/source/getting-started.md#first-run-on-slurm) for the cluster commands.
 
 ## Documentation
 

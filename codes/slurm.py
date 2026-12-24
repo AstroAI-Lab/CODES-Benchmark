@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import getpass
 import json
 import os
 import shlex
 import subprocess
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -88,70 +89,105 @@ def _atomic_receipt(path: Path, job_id: str) -> None:
         temporary.unlink(missing_ok=True)
 
 
+@contextlib.contextmanager
+def submission_lock(key: Path) -> Iterator[None]:
+    """Serialize submit and budget changes for a canonical study key."""
+    import fcntl
+
+    key = key.resolve()
+    lock_path = key.with_suffix(key.suffix + ".submit.lock")
+    with lock_path.open("a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def ensure_no_active_submission(key: Path, manifest: Path) -> None:
+    """Reject receipts whose jobs are still in the user's Slurm queue."""
+    receipts = {
+        path.with_suffix(path.suffix + ".submit.json")
+        for path in (key.resolve(), manifest.resolve())
+    }
+    previous_ids = set()
+    for path in receipts:
+        if not path.is_file():
+            continue
+        try:
+            previous = json.loads(path.read_text(encoding="utf-8"))["job_id"]
+        except (ValueError, KeyError, TypeError) as exc:
+            raise RuntimeError(
+                "Submission receipt is invalid; inspect it before retrying"
+            ) from exc
+        if not isinstance(previous, str) or not previous.isdigit():
+            raise RuntimeError(
+                "Submission receipt has an invalid job id; inspect it before retrying"
+            )
+        previous_ids.add(previous)
+    if not previous_ids:
+        return
+    try:
+        active = subprocess.run(
+            ["squeue", "-h", "-u", getpass.getuser(), "-o", "%F"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RuntimeError(
+            "Could not check Slurm queue; verify the prior job before retrying"
+        ) from exc
+    if active.returncode != 0:
+        raise RuntimeError(
+            "Could not check Slurm queue; verify the prior job before retrying"
+        )
+    overlapping = previous_ids & {line.strip() for line in active.stdout.splitlines()}
+    if overlapping:
+        raise RuntimeError(f"Run already has active Slurm job {min(overlapping)}")
+
+
 def submit_array(
     manifest: Path,
-    indices: Sequence[int],
+    indices: Sequence[int] | Callable[[], Sequence[int]],
     options: SlurmOptions,
     worker_args: Sequence[str],
     *,
     default_job_name: str | None = None,
-) -> str:
-    """Submit array indices and return the parsable Slurm job id."""
+    no_requeue: bool = False,
+    submission_key: Path | None = None,
+) -> str | None:
+    """Submit an array, resolving dynamic indices after checking the prior job."""
     manifest = Path(manifest).resolve()
     if not manifest.is_file():
         raise FileNotFoundError(manifest)
-    if not indices or any(type(i) is not int or i < 0 for i in indices):
-        raise ValueError("indices must contain non-negative integers")
-    if len(set(indices)) != len(indices):
-        raise ValueError("indices must be unique")
     if not worker_args or any(not isinstance(arg, str) for arg in worker_args):
         raise ValueError("worker_args must be a non-empty sequence of strings")
-    ordered = sorted(indices)
-    if ordered[-1] - ordered[0] + 1 == len(ordered):
-        array_spec = (
-            f"{ordered[0]}-{ordered[-1]}" if len(ordered) > 1 else str(ordered[0])
-        )
-    else:
-        array_spec = ",".join(map(str, ordered))
-    if options.max_parallel is not None:
-        array_spec += f"%{options.max_parallel}"
     logs = (options.log_dir or manifest.parent / "slurm-logs").resolve()
     logs.mkdir(parents=True, exist_ok=True)
-    receipt = manifest.with_suffix(manifest.suffix + ".submit.json")
-    lock_path = manifest.with_suffix(manifest.suffix + ".submit.lock")
-    import fcntl
-
-    with lock_path.open("a+") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        if receipt.is_file():
-            try:
-                previous = json.loads(receipt.read_text(encoding="utf-8"))["job_id"]
-            except (ValueError, KeyError, TypeError) as exc:
-                raise RuntimeError(
-                    "Submission receipt is invalid; inspect it before resubmitting"
-                ) from exc
-            if not isinstance(previous, str) or not previous.isdigit():
-                raise RuntimeError(
-                    "Submission receipt has an invalid job id; inspect it before resubmitting"
-                )
-            try:
-                active = subprocess.run(
-                    ["squeue", "-h", "-u", getpass.getuser(), "-o", "%F"],
-                    check=False,
-                    capture_output=True,
-                    text=True,
-                    timeout=15,
-                )
-            except (OSError, subprocess.TimeoutExpired) as exc:
-                raise RuntimeError(
-                    "Could not check Slurm queue; verify the prior job before resubmitting"
-                ) from exc
-            if active.returncode != 0:
-                raise RuntimeError(
-                    "Could not check Slurm queue; verify the prior job before resubmitting"
-                )
-            if previous in {line.strip() for line in active.stdout.splitlines()}:
-                raise RuntimeError(f"Manifest already has active Slurm job {previous}")
+    key = manifest if submission_key is None else submission_key.resolve()
+    receipt = key.with_suffix(key.suffix + ".submit.json")
+    with submission_lock(key):
+        ensure_no_active_submission(key, manifest)
+        if callable(indices):
+            selected_indices = indices()
+            if not selected_indices:
+                return None
+        else:
+            selected_indices = indices
+        if not selected_indices or any(
+            type(i) is not int or i < 0 for i in selected_indices
+        ):
+            raise ValueError("indices must contain non-negative integers")
+        if len(set(selected_indices)) != len(selected_indices):
+            raise ValueError("indices must be unique")
+        ordered = sorted(selected_indices)
+        if ordered[-1] - ordered[0] + 1 == len(ordered):
+            array_spec = (
+                f"{ordered[0]}-{ordered[-1]}" if len(ordered) > 1 else str(ordered[0])
+            )
+        else:
+            array_spec = ",".join(map(str, ordered))
+        if options.max_parallel is not None:
+            array_spec += f"%{options.max_parallel}"
         command = [
             "sbatch",
             "--parsable",
@@ -163,6 +199,8 @@ def submit_array(
             f"--output={logs}/%x-%A_%a.out",
             "--export=ALL",
         ]
+        if no_requeue:
+            command.append("--no-requeue")
         for name in (
             "qos",
             "partition",
